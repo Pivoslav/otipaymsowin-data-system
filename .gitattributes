@@ -1,0 +1,5 @@
+*.command text eol=lf
+*.sh text eol=lf
+build_app_mac.sh text eol=lf
+demo-package/Mac/** text eol=lf
+mac/** text eol=lf

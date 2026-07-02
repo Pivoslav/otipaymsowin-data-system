@@ -1,0 +1,30 @@
+If double-click does not work (macOS security)
+==============================================
+
+macOS often blocks .command files from email or zip downloads.
+
+Try these in order:
+
+1) Right-click the file -> Open -> Open
+   (Use this instead of double-click the FIRST time only.)
+
+2) Open Terminal (Spotlight: type Terminal), then paste:
+
+   cd 
+   (drag the Mac folder onto the Terminal window, press Enter)
+
+   xattr -cr .
+   chmod +x *.command *.sh
+   bash "./Install Otipaymsowin.command"
+
+3) To run after install:
+
+   bash "./Run Otipaymsowin.command"
+
+If you see "Python 3 is required":
+  Install Python from https://www.python.org/downloads/macos/
+  Then run Install again.
+
+If Terminal says "bad interpreter" or "^M":
+  Your copy has Windows line endings. Re-download the zip, or run step 2 above
+  after updating to the latest package from the developer.

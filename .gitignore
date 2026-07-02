@@ -1,0 +1,38 @@
+# PyInstaller / packaging (regenerate with build_app.ps1)
+/build/
+/dist/
+/.build-venv/
+/demo-package/
+/Run Otipaymsowin.exe
+/Install Otipaymsowin.exe
+*.zip
+/release/
+
+# Build staging — seed is recreated during build
+/seed/
+
+# Local scratch files from development
+_*
+*.tmp
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Demo participant output (regenerate: python build_demo_documents.py)
+/demo_data/Participants/
+/demo_data/Inbox/
+
+# GitHub Pages site is generated into docs/ — run build_github_pages.ps1 before commit
+# (docs/ is tracked; do not add docs/ here)

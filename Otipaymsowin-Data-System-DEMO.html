@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Otipaymsowin Reintegration Centre — Demo</title>
+  <style>
+    :root {
+      --brand-dark: #4a3728; --brand-mid: #8b6914; --brand-light: #f5f0e6;
+      --brand-accent: #c4a35a; --text: #2c2419; --muted: #666; --border: #d4cbb8;
+      --white: #fff; --status-new: #d6eaf8; --status-assigned: #fcf3cf;
+      --status-intake: #fdebd0; --status-active: #d5f5e3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #ebe4d6; color: var(--text); line-height: 1.5; }
+    .app-header { background: var(--brand-dark); color: var(--white); padding: 1rem 1.5rem 0; }
+    .app-header-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+    h1 { font-size: 1.2rem; }
+    .subtitle { font-size: .8rem; opacity: .9; }
+    .demo-badge { background: var(--brand-accent); color: var(--brand-dark); font-size: .65rem; font-weight: 700; padding: .15rem .45rem; border-radius: 3px; margin-left: .35rem; }
+    .header-controls { display: flex; gap: .5rem; align-items: center; font-size: .8rem; }
+    .header-controls select, .header-controls button { font-size: .8rem; padding: .35rem .55rem; border-radius: 4px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.12); color: var(--white); cursor: pointer; }
+    .header-controls select option { color: var(--text); }
+    .tabs { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: .35rem; }
+    .tab-btn { background: transparent; border: none; color: rgba(255,255,255,.75); padding: .55rem .8rem; cursor: pointer; font-size: .78rem; border-radius: 6px 6px 0 0; }
+    .tab-btn.active { background: var(--brand-light); color: var(--brand-dark); font-weight: 600; }
+    main { max-width: 1280px; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; }
+    .panel { display: none; } .panel.active { display: block; }
+    .panel-title { font-size: 1.05rem; color: var(--brand-dark); margin-bottom: .75rem; padding-bottom: .4rem; border-bottom: 2px solid var(--brand-accent); }
+    .panel-intro { font-size: .86rem; color: var(--muted); margin-bottom: 1rem; max-width: 72ch; }
+    .role-hint { font-size: .78rem; background: #fff8e8; border: 1px solid #e8d9a8; border-radius: 6px; padding: .55rem .75rem; margin-bottom: 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .card-label { background: var(--brand-mid); color: var(--white); font-size: .72rem; font-weight: 600; padding: .4rem .6rem; text-align: center; }
+    .card-count { font-size: 1.85rem; font-weight: 700; text-align: center; padding: .55rem; background: var(--brand-light); }
+    .card-hint { font-size: .7rem; color: var(--muted); text-align: center; padding: .4rem .6rem .55rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+    .btn { font-size: .8rem; font-weight: 600; padding: .4rem .75rem; border-radius: 5px; border: 1px solid var(--border); background: var(--white); cursor: pointer; color: var(--brand-dark); text-decoration: none; display: inline-block; }
+    .btn-primary { background: var(--brand-mid); color: var(--white); border-color: var(--brand-mid); }
+    .btn-sm { font-size: .72rem; padding: .28rem .5rem; }
+    .table-wrap { overflow-x: auto; background: var(--white); border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+    thead th { background: var(--brand-mid); color: var(--white); padding: .5rem .55rem; text-align: left; white-space: nowrap; }
+    tbody td { padding: .45rem .55rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tbody tr:hover { background: #faf8f4; }
+    tbody tr.selected { background: #f0ead8; }
+    .badge { display: inline-block; padding: .1rem .38rem; border-radius: 4px; font-size: .7rem; font-weight: 600; }
+    .badge-new { background: var(--status-new); } .badge-assigned { background: var(--status-assigned); }
+    .badge-intake { background: var(--status-intake); } .badge-active { background: var(--status-active); }
+    .badge-closed { background: #ececec; } .badge-declined { background: #fadbd8; }
+    .status-cell { min-width: 10.5rem; white-space: nowrap; position: relative; z-index: 1; }
+    .status-select {
+      font-size: .72rem; padding: .28rem 1.6rem .28rem .4rem; border: 1px solid var(--brand-mid);
+      border-radius: 4px; min-width: 10rem; max-width: 11rem; background: var(--white); color: var(--text);
+      cursor: pointer; appearance: auto; -webkit-appearance: menulist;
+      background-image: linear-gradient(var(--white), #f3efe6);
+    }
+    .status-select:focus { outline: 2px solid var(--brand-accent); outline-offset: 1px; }
+    .form-upload-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .75rem 0 1rem; padding: .65rem .75rem; background: #f8f6f1; border-radius: 6px; border: 1px dashed var(--border); }
+    .form-upload-row .doc-meta { font-size: .76rem; color: var(--muted); }
+    .inbox-item { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: .75rem; }
+    .inbox-item.unread { border-left: 4px solid var(--brand-mid); }
+    .inbox-body { font-size: .84rem; background: var(--brand-light); padding: .6rem .75rem; margin: .5rem 0; white-space: pre-line; border-radius: 4px; }
+    .doc-panel { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 1.1rem; }
+    .doc-path { font-family: ui-monospace, monospace; font-size: .76rem; background: var(--brand-light); padding: .45rem .6rem; border-radius: 4px; margin-bottom: 1rem; }
+    .doc-row { display: flex; justify-content: space-between; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--border); font-size: .84rem; }
+    .doc-row:last-child { border-bottom: none; }
+    .doc-meta { font-size: .74rem; color: var(--muted); }
+    .doc-section { margin-bottom: 1.25rem; }
+    .doc-section-title {
+      font-size: .82rem; font-weight: 700; color: var(--white); background: var(--brand-mid);
+      padding: .45rem .65rem; border-radius: 6px 6px 0 0; display: flex; align-items: center; gap: .5rem;
+    }
+    .doc-section-title .format-tag {
+      font-size: .68rem; font-weight: 700; padding: .12rem .4rem; border-radius: 3px;
+      background: rgba(255,255,255,.2); letter-spacing: .03em;
+    }
+    .doc-section-body {
+      border: 1px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; padding: 0 .65rem;
+      background: var(--white);
+    }
+    .doc-section-body .doc-row:last-child { border-bottom: none; }
+    .format-tag-docx { background: #2b579a; color: #fff; }
+    .format-tag-pdf { background: #b30b00; color: #fff; }
+    .form-guide { background: var(--brand-light); border: 1px solid var(--border); border-radius: 6px; padding: .85rem 1rem; margin-bottom: 1rem; font-size: .84rem; }
+    .form-guide h3 { font-size: .9rem; color: var(--brand-dark); margin-bottom: .35rem; }
+    .toast-wrap { position: fixed; bottom: 1rem; right: 1rem; z-index: 100; display: flex; flex-direction: column; gap: .4rem; }
+    .toast { background: var(--brand-dark); color: var(--white); padding: .6rem .8rem; border-radius: 6px; font-size: .8rem; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 90; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--white); border-radius: 8px; padding: 1.1rem; max-width: 420px; width: 100%; position: relative; }
+    .modal-close-x {
+      position: absolute; top: .45rem; right: .55rem; border: none; background: transparent;
+      font-size: 1.25rem; line-height: 1; cursor: pointer; color: var(--muted); padding: .15rem .35rem;
+    }
+    .modal-close-x:hover { color: var(--brand-dark); }
+    .modal .form-field { margin-bottom: .65rem; }
+    .modal label { display: block; font-size: .75rem; font-weight: 600; margin-bottom: .2rem; }
+    .modal select, .modal input { width: 100%; padding: .35rem .5rem; font: inherit; }
+    .modal-actions { display: flex; gap: .5rem; justify-content: flex-end; margin-top: .85rem; }
+    .footer-note { text-align: center; font-size: .72rem; color: var(--muted); padding: 1rem; }
+    select.participant-select { font: inherit; font-size: .82rem; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: 4px; }
+    .form-editor { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.35rem; }
+    .form-section { margin-bottom: 1.5rem; }
+    .form-section h3 { font-size: .92rem; color: var(--brand-dark); margin-bottom: .75rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem 1.15rem; align-items: start; }
+    .form-field { min-width: 0; }
+    .form-field label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: .35rem; color: var(--brand-dark); }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%; font: inherit; font-size: .84rem; padding: .5rem .6rem;
+      border: 1px solid var(--border); border-radius: 6px; background: var(--white);
+    }
+    .form-field textarea { min-height: 5rem; resize: vertical; line-height: 1.45; }
+    .form-field-wide { grid-column: 1 / -1; }
+    .signature-pad {
+      display: block; width: 100%; max-width: 480px; height: 140px;
+      border: 1px solid var(--border); border-radius: 6px; background: #fff;
+      cursor: crosshair; touch-action: none;
+    }
+    .signature-actions { margin-top: .35rem; }
+    .signature-hint { font-size: .72rem; color: var(--muted); margin-top: .25rem; }
+    .choice-fields-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0 1.15rem;
+    }
+    .choice-field {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+    }
+    .choice-group-label { display: block; font-size: .82rem; font-weight: 700; margin-bottom: .25rem; color: var(--brand-dark); }
+    .choice-hint { display: block; font-size: .74rem; color: var(--muted); margin-bottom: .75rem; line-height: 1.4; }
+    .choice-options { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .choice-option {
+      display: flex; align-items: center; gap: .55rem;
+      padding: .6rem .9rem; min-width: 8.5rem;
+      border: 1px solid var(--border); border-radius: 6px;
+      background: var(--white); cursor: pointer;
+      font-size: .84rem; line-height: 1.35; color: var(--text);
+      transition: border-color .15s, background .15s;
+    }
+    .choice-option:hover { border-color: var(--brand-accent); }
+    .choice-option input { width: 1rem; height: 1rem; margin: 0; flex-shrink: 0; cursor: pointer; }
+    .choice-option:has(input:checked) {
+      border-color: var(--brand-mid);
+      background: #fff8e8;
+      box-shadow: inset 0 0 0 1px rgba(139, 105, 20, .15);
+    }
+    .choice-other {
+      margin-top: .85rem; padding-top: .85rem;
+      border-top: 1px dashed var(--border);
+    }
+    .choice-other label { font-size: .76rem; }
+    .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .55rem; font-size: .82rem; }
+    .checkbox-grid label {
+      font-weight: normal; display: flex; align-items: flex-start; gap: .45rem;
+      cursor: pointer; padding: .45rem .55rem; border: 1px solid var(--border);
+      border-radius: 6px; background: var(--white); line-height: 1.35;
+    }
+    .checkbox-grid label:has(input:checked) { border-color: var(--brand-mid); background: #fff8e8; }
+    .checkbox-grid input { width: 1rem; height: 1rem; margin-top: .1rem; flex-shrink: 0; }
+    .domain-block { border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.1rem; margin-bottom: 1rem; background: #faf8f4; }
+    .domain-block h4 { font-size: .88rem; margin-bottom: .75rem; color: var(--brand-mid); padding-bottom: .35rem; border-bottom: 1px solid var(--border); }
+    .domain-block .choice-field { margin-bottom: 1rem; background: var(--white); }
+    .domain-block .form-grid { margin-top: .25rem; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .export-group { margin-left: auto; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .76rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+<header class="app-header">
+  <div class="app-header-top">
+    <div>
+      <h1>Otipaymsowin Reintegration Centre <span class="demo-badge">DEMO</span></h1>
+      <p class="subtitle">Workflow UI + form editor + Word/PDF exports from templates</p>
+    </div>
+    <div class="header-controls">
+      <label for="role-select">View as</label>
+      <select id="role-select"><option value="admin">Admin Assistant</option><option value="worker">Support Worker</option><option value="supervisor">Supervisor</option></select>
+      <button type="button" id="reset-demo-btn">Reset demo</button>
+    </div>
+  </div>
+  <nav class="tabs" id="main-tabs"></nav>
+</header>
+<main id="app-main"></main>
+<div class="toast-wrap" id="toast-wrap"></div>
+<div class="modal-backdrop" id="modal-backdrop"><div class="modal" id="modal-content"></div></div>
+<p class="footer-note">Run <code>python serve_demo.py</code> then open http://127.0.0.1:8765 — each save creates a new timestamped PDF and logs the change.
+<a href="/sharepoint-guide" target="_blank" rel="noopener" style="margin-left:.75rem">SharePoint Integration Guide</a> (for IT)
+<a href="/project-state" target="_blank" rel="noopener" style="margin-left:.75rem">State of the Project</a> (technical details)</p>
+
+<script>
+(function () {
+  var TABS = [
+    { id: 'dashboard', label: 'Dashboard', roles: ['admin','worker','supervisor'] },
+    { id: 'inbox', label: 'Referral Inbox', roles: ['admin','supervisor'] },
+    { id: 'referral-queue', label: 'Referral Queue', roles: ['admin','worker','supervisor'] },
+    { id: 'participants', label: 'Participants', roles: ['admin','worker','supervisor'] },
+    { id: 'status-log', label: 'Status Log', roles: ['admin','worker','supervisor'] },
+    { id: 'form-log', label: 'Form Log', roles: ['admin','worker','supervisor'] },
+    { id: 'edit-referral', label: 'Edit Referral Form', roles: ['admin','worker','supervisor'] },
+    { id: 'edit-intake', label: 'Edit Intake Form', roles: ['admin','worker','supervisor'] },
+    { id: 'edit-privacy', label: 'Edit Privacy Notification', roles: ['admin','worker','supervisor'] },
+    { id: 'forms', label: 'Forms & Documents', roles: ['admin','worker','supervisor'] },
+    { id: 'meeting-log', label: 'Meeting Log', roles: ['worker','supervisor'] },
+    { id: 'edit-report-back', label: 'Edit Report Back', roles: ['worker','supervisor'] },
+    { id: 'report-back', label: 'Report Back', roles: ['worker','supervisor'] }
+  ];
+  var WORKERS = ['Support Worker A', 'Support Worker B'];
+  var PRIORITY_SERVICES = ['Housing','Income','Basic Needs','Employment','Education','Professional Training','Physical Health','Mental Health','Substance Use','ID Assistance'];
+  var DOMAINS = ['Housing','Income','Employment','Basic Needs','Mental Health','Physical Health','Substance Use','Education/Training'];
+  var CULTURAL_OPTIONS = ['Circles with Elders/Knowledge Keepers','Cultural Teachings','Ceremonies (Sweat)','Land Based Learnings','ART','Language Learning'];
+  var LIFE_SKILLS_OPTIONS = ['Money Management','Budgeting','Cooking','Partner','Safety Planning'];
+  var PRIORITY_LEVELS = ['Urgent','Important but not Urgent','Not important','Other'];
+  var INTAKE_PRIORITIES = ['Urgent','Important but not Urgent','Not important','Other'];
+  var REPORT_BACK_SERVICES = ['Housing','Income','Employment','Career Training','Education/Training','Basic Needs','Mental Health','Physical Health','Substance Use','Cultural Connections','Life Skills Programs','Others'];
+  var REFERRAL_PRONOUNS = ['He/Him','They/Them','She/Her','Other'];
+  var REFERRAL_MARITAL = ['Single','Married','Divorced','Common Law','Other'];
+  var REFERRAL_RELEASE_STATUS = ['Day Parole','Full Parole','Other'];
+  var REFERRAL_CONTACT = ['Phone','Email'];
+  var REFERRAL_STATUSES = ['New','Assigned','Intake Scheduled','Active','Closed','Declined'];
+  var state = null, currentTab = 'dashboard', currentRole = 'admin', fileVersion = Date.now();
+
+  function toast(msg) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.getElementById('toast-wrap').appendChild(el);
+    setTimeout(function () { el.remove(); }, 4000);
+  }
+
+  function roleLabel() {
+    return { admin: 'Admin Assistant', worker: 'Support Worker', supervisor: 'Supervisor' }[currentRole] || currentRole;
+  }
+
+  function changedByLabel(referralId) {
+    var r = state.referrals[referralId];
+    var who = roleLabel();
+    if (r && r.assignedWorker && currentRole === 'worker') {
+      who = r.assignedWorker;
+    } else if (r && r.assignedWorker) {
+      who = who + ' (' + r.assignedWorker + ')';
+    }
+    return who;
+  }
+
+  function badge(s) {
+    var m = { New:'badge-new', Assigned:'badge-assigned', 'Intake Scheduled':'badge-intake', Active:'badge-active', Closed:'badge-closed', Declined:'badge-declined' };
+    return '<span class="badge ' + (m[s]||'badge-new') + '">' + s + '</span>';
+  }
+
+  function statusSelect(id, current) {
+    var opts = REFERRAL_STATUSES.map(function (s) {
+      return '<option value="' + s + '"' + (s === current ? ' selected' : '') + '>' + s + '</option>';
+    }).join('');
+    return '<select class="status-select" data-status-id="' + id + '" aria-label="Update status">' + opts + '</select>';
+  }
+
+  function formUploadRow(formKey, label) {
+    return '<div class="form-upload-row">' +
+      '<label class="btn btn-sm">' + label +
+      '<input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="form-upload-input" data-upload-form="' + formKey + '" hidden></label>' +
+      '<span class="doc-meta">Upload a completed Word form (.docx) to read fields into the system and save to the participant folder.</span></div>';
+  }
+
+  function name(r) { return r.legalFirst + ' ' + r.legalLast + (r.preferredName ? ' (' + r.preferredName + ')' : ''); }
+
+  function fetchState(selected) {
+    var url = '/api/state' + (selected ? '?selected=' + encodeURIComponent(selected) : '');
+    return fetch(url).then(function (r) { return r.json(); });
+  }
+
+  function reload(selected) {
+    return fetchState(selected).then(function (s) { state = s; render(); });
+  }
+
+  function render() {
+    renderTabs();
+    renderMain();
+  }
+
+  function closeModal() {
+    document.getElementById('modal-backdrop').classList.remove('open');
+    document.getElementById('modal-content').innerHTML = '';
+  }
+
+  function docLabel(name) {
+    if (name === 'referral-application.docx') return 'Referral / Centre Intake Form';
+    if (name === 'new-intake-form.docx') return 'New Intake Form (Support Worker assessment)';
+    if (name === 'client-privacy-notification.docx') return 'Client Privacy Notification (POPA/ATIA)';
+    if (name === 'parole-report-back.docx') return 'Parole / Probation Report Back Form';
+    if (name.indexOf('signed-referral') >= 0) return 'Signed referral (PDF copy)';
+    if (name.indexOf('intake-consent') >= 0) return 'Intake consent (PDF copy)';
+    if (name.indexOf('client-privacy-notification') >= 0) return 'Client Privacy Notification (PDF copy)';
+    if (name.indexOf('parole-report-back') >= 0 || name.indexOf('report-back') >= 0) return 'Parole / Probation Report Back (PDF)';
+    return name.replace(/[-_]/g, ' ').replace(/\.(docx|pdf)$/i, '');
+  }
+
+  function renderDocSections(docs) {
+    if (!docs.length) return '<p class="doc-meta" style="padding:.75rem 0">No documents yet — import a referral from the inbox.</p>';
+
+    var wordDocs = docs.filter(function (d) { return d.kind === 'docx'; });
+    var pdfDocs = docs.filter(function (d) { return d.kind === 'pdf'; });
+
+    function section(title, tag, tagClass, items) {
+      if (!items.length) return '';
+      var rows = items.map(function (d) {
+        return '<div class="doc-row"><div><strong>' + docLabel(d.name) + '</strong><div class="doc-meta">' + d.name + '</div></div>' +
+          fileLink(d.path, 'Open in ' + (d.kind === 'docx' ? 'Word' : 'PDF viewer')) + '</div>';
+      }).join('');
+      return '<div class="doc-section"><div class="doc-section-title">' + title +
+        ' <span class="format-tag ' + tagClass + '">' + tag + '</span></div><div class="doc-section-body">' + rows + '</div></div>';
+    }
+
+    return section('Word forms — edit in Microsoft Word', 'DOCX', 'format-tag-docx', wordDocs) +
+      section('PDF documents — signed copies & exports', 'PDF', 'format-tag-pdf', pdfDocs);
+  }
+
+  function roleHint() {
+    return '';
+  }
+
+  function stats() {
+    var refs = Object.values(state.referrals);
+    return {
+      newR: refs.filter(function (r) { return r.status === 'New'; }).length,
+      inbox: state.inbox.filter(function (m) { return !m.processed; }).length,
+      intake: refs.filter(function (r) { return r.status === 'Intake Scheduled'; }).length,
+      active: refs.filter(function (r) { return r.status === 'Active'; }).length,
+      reports: refs.filter(function (r) { return r.reportBackRequested; }).length
+    };
+  }
+
+  function picker() {
+    var opts = Object.values(state.referrals).sort(function (a,b) { return a.id.localeCompare(b.id); })
+      .map(function (r) {
+        return '<option value="' + r.id + '"' + (r.id === state.selectedId ? ' selected' : '') + '>' + r.id + ' — ' + name(r) + '</option>';
+      }).join('');
+    return '<label style="font-size:.8rem;font-weight:600">Participant</label> <select class="participant-select" id="participant-select">' + opts + '</select>';
+  }
+
+  function fileLink(path, label) {
+    return '<a class="btn btn-sm" href="/files/' + path + '?v=' + fileVersion + '" target="_blank" rel="noopener">' + (label || 'Open') + '</a>';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function exportToolbar(tableId, participantId) {
+    var q = participantId ? '?participant=' + encodeURIComponent(participantId) + '&' : '?';
+    return '<span class="export-group">Download table: ' +
+      '<a class="btn btn-sm" href="/api/export/' + tableId + q + 'format=csv">CSV</a> ' +
+      '<a class="btn btn-sm" href="/api/export/' + tableId + q + 'format=xlsx">Excel</a></span>';
+  }
+
+  function ff(id, label, val, type) {
+    type = type || 'text';
+    return '<div class="form-field"><label for="' + id + '">' + label + '</label>' +
+      '<input type="' + type + '" id="' + id + '" value="' + esc(val) + '"></div>';
+  }
+
+  function signatureField(id, label) {
+    return '<div class="form-field form-field-wide signature-field">' +
+      '<label for="' + id + '">' + label + '</label>' +
+      '<canvas class="signature-pad" id="' + id + '" width="480" height="140"></canvas>' +
+      '<div class="signature-actions">' +
+      '<button type="button" class="btn btn-sm" data-signature-clear="' + id + '">Clear signature</button>' +
+      '</div>' +
+      '<p class="signature-hint">Sign with mouse, stylus, or finger on a touchscreen.</p></div>';
+  }
+
+  function initSignaturePad(canvasId, existingValue) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas || canvas.dataset.sigInit) return;
+    canvas.dataset.sigInit = '1';
+    var existing = existingValue || '';
+    canvas.dataset.legacySig = (existing && existing.indexOf('data:image') !== 0) ? existing : '';
+    var ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#2c2419';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var drawing = false;
+    var lastX = 0;
+    var lastY = 0;
+
+    function markInk() { canvas.dataset.hasInk = '1'; }
+
+    function point(e) {
+      var r = canvas.getBoundingClientRect();
+      var src = (e.touches && e.touches.length) ? e.touches[0]
+        : ((e.changedTouches && e.changedTouches.length) ? e.changedTouches[0] : e);
+      return { x: src.clientX - r.left, y: src.clientY - r.top };
+    }
+
+    function start(e) {
+      e.preventDefault();
+      drawing = true;
+      var p = point(e);
+      lastX = p.x;
+      lastY = p.y;
+    }
+
+    function move(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      var p = point(e);
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      lastX = p.x;
+      lastY = p.y;
+      markInk();
+    }
+
+    function end(e) {
+      if (!drawing) return;
+      drawing = false;
+      e.preventDefault();
+    }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    canvas.addEventListener('mouseup', end);
+    canvas.addEventListener('mouseleave', end);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end, { passive: false });
+
+    if (existing.indexOf('data:image') === 0) {
+      var img = new Image();
+      img.onload = function () {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        markInk();
+      };
+      img.src = existing;
+    }
+  }
+
+  function clearSignaturePad(canvasId) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    delete canvas.dataset.hasInk;
+    canvas.dataset.legacySig = '';
+  }
+
+  function readSignature(canvasId) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return '';
+    if (canvas.dataset.hasInk) return canvas.toDataURL('image/png');
+    return canvas.dataset.legacySig || '';
+  }
+
+  function fta(id, label, val) {
+    return '<div class="form-field form-field-wide"><label for="' + id + '">' + label + '</label>' +
+      '<textarea id="' + id + '">' + esc(val) + '</textarea></div>';
+  }
+
+  function fsel(id, label, options, val) {
+    return '<div class="form-field"><label for="' + id + '">' + label + '</label><select id="' + id + '">' +
+      options.map(function (o) {
+        return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>';
+      }).join('') + '</select></div>';
+  }
+
+  function cbGroup(name, options, selected) {
+    selected = selected || [];
+    return '<div class="checkbox-grid">' + options.map(function (o) {
+      var id = name + '-' + o.replace(/\W+/g, '-');
+      return '<label><input type="checkbox" id="' + id + '" name="' + name + '" value="' + esc(o) + '"' +
+        (selected.indexOf(o) >= 0 ? ' checked' : '') + '> ' + esc(o) + '</label>';
+    }).join('') + '</div>';
+  }
+
+  function collectChecked(name) {
+    return [].map.call(document.querySelectorAll('input[name="' + name + '"]:checked'), function (el) { return el.value; });
+  }
+
+  function singleCheckboxGroup(group, label, options, selected, otherFieldId, otherVal) {
+    var boxes = options.map(function (o) {
+      var id = group + '-' + o.replace(/\W+/g, '-');
+      return '<label class="choice-option"><input type="checkbox" class="single-select-cb" data-group="' + group + '" id="' + id + '" value="' + esc(o) + '"' +
+        (selected === o ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
+    }).join('');
+    var other = options.indexOf('Other') >= 0
+      ? '<div class="form-field choice-other"><label for="' + otherFieldId + '">If Other, please specify</label>' +
+        '<input type="text" id="' + otherFieldId + '" value="' + esc(otherVal || '') + '" placeholder="Enter details"></div>'
+      : '';
+    return '<div class="choice-field">' +
+      '<span class="choice-group-label">' + label + '</span>' +
+      '<span class="choice-hint">Select one option — same as the paper referral form.</span>' +
+      '<div class="choice-options">' + boxes + '</div>' + other + '</div>';
+  }
+
+  function collectSingleCheckbox(group) {
+    var el = document.querySelector('.single-select-cb[data-group="' + group + '"]:checked');
+    return el ? el.value : '';
+  }
+
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+
+  function selectedRecord() {
+    return state.referrals[state.selectedId] || {};
+  }
+
+  function ensureFormData(key, factory) {
+    var rec = selectedRecord();
+    if (!rec[key]) rec[key] = factory(rec);
+    return rec[key];
+  }
+
+  function renderDashboard() {
+    var s = stats();
+    function card(l,n,h,t) { return '<div class="card" data-goto="' + t + '"><div class="card-label">' + l + '</div><div class="card-count">' + n + '</div><div class="card-hint">' + h + '</div></div>'; }
+    return roleHint() + '<h2 class="panel-title">Dashboard</h2>' +
+      '<p class="panel-intro">Operational views live here. Referral and intake data lives in the actual Word forms stored in each participant folder — same as production.</p>' +
+      '<div class="cards">' + card('Inbox', s.inbox, 'Unprocessed emails', 'inbox') + card('New Referrals', s.newR, 'Awaiting assignment', 'referral-queue') +
+      card('Intakes Scheduled', s.intake, 'Upcoming', 'referral-queue') + card('Active', s.active, 'In program', 'participants') + card('Report Backs', s.reports, 'Requested', 'report-back') + '</div>';
+  }
+
+  function renderInbox() {
+    return roleHint() + '<h2 class="panel-title">Referral Inbox</h2>' +
+      '<p class="panel-intro">Simulated Outlook messages. The attachment is a real copy of the Centre Intake Form (.docx) — the same document referrers submit.</p>' +
+      state.inbox.map(function (m) {
+        return '<div class="inbox-item' + (m.processed ? '' : ' unread') + '">' +
+          '<div class="doc-meta">' + m.date + ' · ' + m.from + '</div><strong>' + m.subject + '</strong>' +
+          '<div class="inbox-body">' + m.body + '</div>' +
+          '<p style="margin:.5rem 0">' + fileLink(m.attachment, 'Open attachment (.docx)') + '</p>' +
+          (m.processed ? badge('Processed → ' + m.linkedId) : '<button class="btn btn-primary" data-process="' + m.id + '">Import into system</button>') + '</div>';
+      }).join('');
+  }
+
+  function renderQueue() {
+    var rows = Object.values(state.referrals).sort(function (a,b) { return a.id.localeCompare(b.id); }).map(function (r) {
+      var sel = r.id === state.selectedId ? ' class="selected"' : '';
+      return '<tr' + sel + '>' +
+        '<td data-select="' + r.id + '"><strong>' + r.id + '</strong></td>' +
+        '<td data-select="' + r.id + '">' + r.dateReceived + '</td>' +
+        '<td class="status-cell">' + statusSelect(r.id, r.status) + '</td>' +
+        '<td data-select="' + r.id + '">' + (r.assignedWorker || '—') + '</td>' +
+        '<td data-select="' + r.id + '">' + (r.intakeDate || '—') + '</td>' +
+        '<td data-select="' + r.id + '">' + name(r) + '</td>' +
+        '<td data-select="' + r.id + '">' + (r.priorityServices || []).join(', ') + '</td>' +
+        '<td data-select="' + r.id + '">' + r.referrerName + '</td>' +
+        '<td><button type="button" class="btn btn-sm" data-goto-forms="' + r.id + '">Documents</button> ' +
+        (currentRole !== 'worker' ? '<button type="button" class="btn btn-sm btn-primary" data-assign="' + r.id + '">Assign</button>' : '') + '</td></tr>';
+    }).join('');
+    return roleHint() + '<h2 class="panel-title">Referral Queue</h2>' +
+      '<div class="toolbar">' + exportToolbar('referral-queue') + '</div>' +
+      '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Received</th><th>Status</th><th>Worker</th><th>Intake</th><th>Name</th><th>Services</th><th>Referrer</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function renderParticipants() {
+    var rows = Object.values(state.referrals).filter(function (r) { return r.assignedWorker || r.status !== 'New'; }).map(function (r) {
+      return '<tr><td><strong>' + r.id + '</strong></td><td>' + name(r) + '</td><td class="status-cell">' + statusSelect(r.id, r.status) + '</td><td>' + (r.assignedWorker||'—') + '</td>' +
+        '<td>' + (r.enrollmentDate||'—') + '</td><td>' + (r.lastContact||'—') + '</td><td>' + (r.reportBackRequested?'Yes':'No') + '</td>' +
+        '<td><button type="button" class="btn btn-sm" data-goto-forms="' + r.id + '">Open folder</button></td></tr>';
+    }).join('');
+    return roleHint() + '<h2 class="panel-title">Participants</h2>' +
+      '<div class="toolbar">' + exportToolbar('participants') + '</div>' +
+      '<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Worker</th><th>Enrolled</th><th>Last contact</th><th>Report back</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function renderStatusLog() {
+    var log = state.statusLog || [];
+    var rows = log.map(function (e) {
+      return '<tr><td><code>' + esc(e.id) + '</code></td><td><strong>' + esc(e.referralId) + '</strong></td>' +
+        '<td>' + esc(e.participantName) + '</td><td>' + badge(e.previousStatus || '—') + '</td><td>' + badge(e.newStatus) + '</td>' +
+        '<td>' + esc(e.changedAt) + '</td><td>' + esc(e.changedBy) + '</td><td>' + esc(e.source) + '</td>' +
+        '<td>' + esc(e.notes || '') + '</td></tr>';
+    }).join('');
+    return roleHint() + '<h2 class="panel-title">Status Log</h2>' +
+      '<p class="panel-intro">Every status change is recorded here and written to CSV files in the ' +
+      '<code>SharePoint-Sync</code> folder under your local data directory. Upload those files to SharePoint ' +
+      'so the team shares one status history even when each person runs their own copy of the app.</p>' +
+      (state.dataDirectory ? '<p class="doc-meta">Local data folder: <code>' + esc(state.dataDirectory) + '</code></p>' : '') +
+      '<div class="form-guide"><h3>SharePoint handoff files</h3>' +
+      '<p>' + fileLink('SharePoint-Sync/referral-status-log.csv', 'Open status history (CSV)') + ' — full audit log<br>' +
+      fileLink('SharePoint-Sync/referral-status-current.csv', 'Open current statuses (CSV)') + ' — one row per referral for a SharePoint list<br>' +
+      fileLink('SharePoint-Sync/referral-status-current.json', 'Open current statuses (JSON)') + '</p></div>' +
+      '<div class="toolbar">' + exportToolbar('status-log') + '</div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Log ID</th><th>Referral</th><th>Participant</th><th>From</th><th>To</th><th>When</th><th>By</th><th>Source</th><th>Notes</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="9">No status changes logged yet.</td></tr>') + '</tbody></table></div>';
+  }
+
+  function renderFormLog() {
+    var log = state.formChangeLog || [];
+    var rows = log.map(function (e) {
+      return '<tr><td><code>' + esc(e.id) + '</code></td><td><strong>' + esc(e.referralId) + '</strong></td>' +
+        '<td>' + esc(e.participantName) + '</td><td>' + esc(e.formLabel) + '</td><td>' + esc(e.action) + '</td>' +
+        '<td>' + esc(e.changedAt) + '</td><td>' + esc(e.changedBy) + '</td>' +
+        '<td>' + (e.docxPath ? fileLink(e.docxPath, 'Word') : '—') + '</td>' +
+        '<td>' + (e.pdfPath ? fileLink(e.pdfPath, 'PDF') : '—') + '</td>' +
+        '<td>' + esc(e.notes || '') + '</td></tr>';
+    }).join('');
+    return roleHint() + '<h2 class="panel-title">Form Change Log</h2>' +
+      '<p class="panel-intro">Every form save or upload creates a new timestamped PDF in the participant folder ' +
+      '(e.g. <code>signed-referral-20260623-143052-001.pdf</code>) and adds a row here. ' +
+      'The working Word file is updated in place; PDFs are never overwritten.</p>' +
+      (state.dataDirectory ? '<p class="doc-meta">Local data folder: <code>' + esc(state.dataDirectory) + '</code></p>' : '') +
+      '<div class="form-guide"><h3>SharePoint handoff</h3>' +
+      '<p>' + fileLink('SharePoint-Sync/form-changes-log.csv', 'Open form changes log (CSV)') +
+      ' — upload with participant documents so the team shares one audit trail.</p></div>' +
+      '<div class="toolbar">' + exportToolbar('form-change-log') + '</div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Log ID</th><th>Referral</th><th>Participant</th><th>Form</th><th>Action</th><th>When</th><th>By</th><th>Word</th><th>PDF</th><th>Notes</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="10">No form changes logged yet.</td></tr>') + '</tbody></table></div>';
+  }
+
+  function renderForms() {
+    var pid = state.selectedId;
+    var docs = state.documents || [];
+    var referral = docs.some(function (d) { return d.name === 'referral-application.docx'; });
+    var intake = docs.some(function (d) { return d.name === 'new-intake-form.docx'; });
+
+    return roleHint() + '<h2 class="panel-title">Forms &amp; Documents</h2>' +
+      '<div class="toolbar">' + picker() + '</div>' +
+      '<div class="form-guide">' +
+      '<h3>What lives in this folder</h3>' +
+      '<p><strong>Word (.docx)</strong> — the actual forms staff and referrers work with.<br>' +
+      '<strong>PDF</strong> — the current signed copy of each form. Older PDF versions are in the <strong>Form Log</strong> tab.<br><br>' +
+      '<strong>Referral / Centre Intake Form</strong> ' + (referral ? '✓ on file' : '— pending import') +
+      ' · <button type="button" class="btn btn-sm" data-goto-tab="edit-referral">Edit in app</button><br>' +
+      '<strong>New Intake Form</strong> ' + (intake ? '✓ on file' : '— created at intake meeting') +
+      ' · <button type="button" class="btn btn-sm" data-goto-tab="edit-intake">Edit in app</button><br>' +
+      '<strong>Client Privacy Notification</strong> · <button type="button" class="btn btn-sm" data-goto-tab="edit-privacy">Edit in app</button></p></div>' +
+      '<div class="doc-panel"><div class="doc-path">/Otipaymsowin/Participants/' + pid + '/</div>' +
+      renderDocSections(docs) + '</div>';
+  }
+
+  function renderMeetings() {
+    var rows = state.meetings.filter(function (m) { return m.participantId === state.selectedId; }).map(function (m) {
+      return '<tr><td>' + m.date + '</td><td>' + m.worker + '</td><td>' + m.type + '</td><td>' + m.summary + '</td><td>' + (m.domainsUpdated||[]).join(', ') + '</td><td>' + m.nextAppt + '</td></tr>';
+    }).join('');
+    return roleHint() + '<h2 class="panel-title">Meeting Log</h2><div class="toolbar">' + picker() +
+      ' <button class="btn btn-primary" id="add-meeting-btn">Add meeting note</button>' +
+      exportToolbar('meeting-log', state.selectedId) + '</div>' +
+      '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Worker</th><th>Type</th><th>Summary</th><th>Domains</th><th>Next appt</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="6">No meetings for this participant.</td></tr>') + '</tbody></table></div>';
+  }
+
+  function renderReportBack() {
+    var r = state.referrals[state.selectedId];
+    var report = (state.documents || []).find(function (d) {
+      return d.name.indexOf('parole-report-back') === 0 || d.name.indexOf('report-back') === 0;
+    });
+    return roleHint() + '<h2 class="panel-title">Report Back</h2><div class="toolbar">' + picker() + '</div>' +
+      '<div class="form-guide"><h3>Report Back for referrers</h3>' +
+      '<p>Generated from participant record + intake form + meeting log, exported as a branded PDF to the participant folder.</p>' +
+      (r.reportBackRequested ? '<p><strong>Referrer update requested</strong> for ' + name(r) + '.</p>' : '') +
+      (report ? '<p>' + fileLink(report.path, 'Open report-back PDF') + ' · <button type="button" class="btn btn-sm" data-goto-tab="edit-report-back">Edit report</button></p>' :
+        '<p class="doc-meta">No report-back PDF yet. <button type="button" class="btn btn-sm" data-goto-tab="edit-report-back">Create report</button> — Maria (ORC-2026-0003) has a sample.</p>') +
+      '</div>';
+  }
+
+  function renderEditReferral() {
+    var rec = selectedRecord();
+    var f = ensureFormData('referralForm', function () { return {}; });
+    return roleHint() + '<h2 class="panel-title">Edit Referral Form</h2>' +
+      '<p class="panel-intro">Edit the Centre Intake / Referral form here. Saving fills the official Word template and exports a signed PDF copy to the participant folder.</p>' +
+      '<div class="toolbar">' + picker() + '</div>' +
+      formUploadRow('referral-form', 'Upload referral form') +
+      '<form class="form-editor" id="referral-form-editor">' +
+      '<div class="form-section"><h3>Participant identity</h3>' +
+      '<div class="form-grid">' +
+      ff('rf-legal-first', 'Legal first name', f.legal_first) +
+      ff('rf-legal-last', 'Legal last name', f.legal_last) +
+      ff('rf-middle', 'Middle name', f.middle_name) +
+      ff('rf-preferred', 'Preferred name', f.preferred_name) +
+      '</div>' +
+      '<div class="choice-fields-row">' +
+      singleCheckboxGroup('rf-pronouns', 'Preferred pronouns', REFERRAL_PRONOUNS, f.pronouns, 'rf-pronouns-other', f.pronouns_other) +
+      singleCheckboxGroup('rf-marital', 'Marital status', REFERRAL_MARITAL, f.marital_status, 'rf-marital-other', f.marital_status_other) +
+      '</div>' +
+      '<div class="form-grid">' +
+      ff('rf-dob', 'Date of birth', f.dob, 'date') +
+      ff('rf-birthplace', 'Birthplace', f.birthplace) +
+      ff('rf-health', 'Health care #', f.health_care) +
+      ff('rf-sin', 'SIN', f.sin) +
+      ff('rf-fps', 'FPS/ORCA', f.fps_orca) +
+      '</div></div>' +
+      '<div class="form-section"><h3>Release information</h3>' +
+      singleCheckboxGroup('rf-release-status', 'Release status', REFERRAL_RELEASE_STATUS, f.release_status, 'rf-release-other', f.release_status_other) +
+      '<div class="form-grid">' +
+      ff('rf-release-date', 'Release date', f.release_date, 'date') +
+      ff('rf-web-date', 'Warrant expiry', f.web_date, 'date') +
+      fta('rf-release-conditions', 'Release conditions', f.release_conditions) +
+      ff('rf-court-dates', 'Upcoming court dates', f.court_dates) +
+      fta('rf-charges', 'Charges / conditions summary', f.charges_conditions) +
+      '</div></div>' +
+      '<div class="form-section"><h3>Priority services</h3>' + cbGroup('rf-priority', PRIORITY_SERVICES, f.priority_services) + '</div>' +
+      '<div class="form-section"><h3>Cultural interests &amp; life skills</h3>' +
+      '<p style="font-size:.76rem;color:var(--muted);margin-bottom:.35rem">Cultural interests (free text labels — matched to template checkboxes)</p>' +
+      ff('rf-cultural', 'Cultural interests (comma-separated)', (f.cultural_interests || []).join(', ')) +
+      ff('rf-life-skills', 'Life skills (comma-separated)', (f.life_skills || []).join(', ')) +
+      '</div>' +
+      '<div class="form-section"><h3>Contact</h3>' +
+      '<div class="form-grid">' +
+      ff('rf-address', 'Address', f.address) +
+      ff('rf-city', 'City', f.city) +
+      ff('rf-province', 'Province', f.province) +
+      ff('rf-postal', 'Postal code', f.postal_code) +
+      ff('rf-phone', 'Phone', f.phone) +
+      ff('rf-email', 'Email', f.email) +
+      '</div>' +
+      singleCheckboxGroup('rf-contact-method', 'Preferred contact method', REFERRAL_CONTACT, f.contact_method) +
+      '</div>' +
+      '<div class="form-section"><h3>Referrer</h3><div class="form-grid">' +
+      ff('rf-referrer-name', 'Referrer name', f.referrer_name) +
+      ff('rf-referrer-phone', 'Referrer phone', f.referrer_phone) +
+      ff('rf-referrer-email', 'Referrer email', f.referrer_email) +
+      fsel('rf-referrer-contact', 'Referrer contact method', ['Phone','Email'], f.referrer_contact || 'Email') +
+      ff('rf-completion-date', 'Form completion date', f.completion_date, 'date') +
+      ff('rf-completed-by', 'Completed by', f.completed_by) +
+      '</div></div>' +
+      '<div class="form-actions">' +
+      '<button type="button" class="btn btn-primary" id="save-referral-form">Save &amp; regenerate documents</button>' +
+      '<button type="button" class="btn" data-goto-tab="forms">View documents</button></div></form>';
+  }
+
+  function renderEditIntake() {
+    var rec = selectedRecord();
+    var f = ensureFormData('intakeForm', function (r) {
+      return {
+        participant_name: r.legalFirst + ' ' + r.legalLast,
+        intake_date: r.intakeDate || '',
+        activities_incarcerated: '', domains: {}, cultural: [], life_skills: [], safety_planning: ''
+      };
+    });
+    if (!f.domains) f.domains = {};
+    var domainHtml = DOMAINS.map(function (d) {
+      var block = f.domains[d] || { priority: 'Not important', priority_other: '', tried: '', worked: '', barriers: '', resource: '' };
+      var slug = d.replace(/\W+/g, '-');
+      var priority = block.priority || 'Not important';
+      if (priority === 'Not Important') priority = 'Not important';
+      return '<div class="domain-block"><h4>' + esc(d) + '</h4>' +
+        singleCheckboxGroup('if-' + slug + '-priority', 'Priority / urgency', INTAKE_PRIORITIES, priority, 'if-' + slug + '-priority-other', block.priority_other) +
+        '<div class="form-grid">' +
+        ff('if-' + slug + '-tried', 'What has been tried', block.tried) +
+        ff('if-' + slug + '-worked', 'What worked', block.worked) +
+        ff('if-' + slug + '-barriers', 'Barriers', block.barriers) +
+        ff('if-' + slug + '-resource', 'Safe resource connection', block.resource) +
+        '</div></div>';
+    }).join('');
+    return roleHint() + '<h2 class="panel-title">Edit Intake Form</h2>' +
+      '<p class="panel-intro">Support worker intake assessment. Saving fills the New Intake Word template and exports an intake consent PDF.</p>' +
+      '<div class="toolbar">' + picker() + '</div>' +
+      formUploadRow('intake-form', 'Upload intake form') +
+      '<form class="form-editor" id="intake-form-editor">' +
+      '<div class="form-section"><h3>Intake header</h3>' +
+      '<p class="panel-intro" style="margin-bottom:.75rem">Name and date appear on the top bar of the printed intake form (left and right).</p>' +
+      '<div class="form-grid">' +
+      ff('if-participant-name', 'Participant name', f.participant_name) +
+      ff('if-intake-date', 'Intake date', f.intake_date, 'date') +
+      '</div></div>' +
+      '<div class="form-section"><h3>Activities while incarcerated</h3>' +
+      fta('if-activities', 'Programs, work, cultural activities', f.activities_incarcerated) + '</div>' +
+      '<div class="form-section"><h3>Domain assessments</h3>' + domainHtml + '</div>' +
+      '<div class="form-section"><h3>Cultural programming</h3>' + cbGroup('if-cultural', CULTURAL_OPTIONS, f.cultural) + '</div>' +
+      '<div class="form-section"><h3>Life skills</h3>' + cbGroup('if-life-skills', LIFE_SKILLS_OPTIONS, f.life_skills) + '</div>' +
+      '<div class="form-section"><h3>Safety planning</h3>' + fta('if-safety', 'Safety planning notes', f.safety_planning) + '</div>' +
+      '<div class="form-actions">' +
+      '<button type="button" class="btn btn-primary" id="save-intake-form">Save &amp; regenerate documents</button>' +
+      '<button type="button" class="btn" data-goto-tab="forms">View documents</button></div></form>';
+  }
+
+  function renderEditReportBack() {
+    var rec = selectedRecord();
+    var f = ensureFormData('reportBack', function (r) {
+      var services = {};
+      REPORT_BACK_SERVICES.forEach(function (s) { services[s] = { date: '', notes: '' }; });
+      return {
+        participant: r.legalFirst + ' ' + r.legalLast,
+        referral_id: r.id,
+        report_date: new Date().toISOString().slice(0, 10),
+        worker: r.assignedWorker || '',
+        prepared_by: r.assignedWorker || '',
+        referrer: r.referrerName || '',
+        services: services
+      };
+    });
+    if (!f.services) {
+      f.services = {};
+      REPORT_BACK_SERVICES.forEach(function (s) {
+        if (!f.services[s]) f.services[s] = { date: '', notes: '' };
+      });
+    }
+    var serviceRows = REPORT_BACK_SERVICES.map(function (s, idx) {
+      var slug = s.replace(/\W+/g, '-');
+      var block = f.services[s] || { date: '', notes: '' };
+      return '<tr><td>' + (idx + 1) + '. ' + esc(s) + '</td>' +
+        '<td><input type="date" id="rb-svc-' + slug + '-date" value="' + esc(block.date) + '"></td>' +
+        '<td><textarea id="rb-svc-' + slug + '-notes" rows="2">' + esc(block.notes) + '</textarea></td></tr>';
+    }).join('');
+    return roleHint() + '<h2 class="panel-title">Edit Report Back</h2>' +
+      '<p class="panel-intro">Official Parole/Probation Report Back form. Saving fills the Word template and exports a PDF to the participant folder.</p>' +
+      '<div class="toolbar">' + picker() + '</div>' +
+      formUploadRow('report-back', 'Upload report back form') +
+      '<form class="form-editor" id="report-back-editor">' +
+      '<div class="form-grid">' +
+      ff('rb-participant', 'Participant', f.participant) +
+      ff('rb-referral-id', 'Referral ID', f.referral_id) +
+      ff('rb-date', 'Report date', f.report_date, 'date') +
+      ff('rb-prepared-by', 'Prepared by', f.prepared_by || f.worker) +
+      ff('rb-referrer', 'Referrer (reference)', f.referrer) +
+      '</div>' +
+      '<div class="form-section"><h3>Service / support updates</h3>' +
+      '<div class="table-wrap"><table><thead><tr><th>Service</th><th>Date</th><th>Safer resource connection — notes</th></tr></thead><tbody>' +
+      serviceRows + '</tbody></table></div></div>' +
+      '<div class="form-actions">' +
+      '<button type="button" class="btn btn-primary" id="save-report-back">Save &amp; export PDF</button>' +
+      '<button type="button" class="btn" data-goto-tab="forms">View documents</button></div></form>';
+  }
+
+  function renderEditPrivacy() {
+    var rec = selectedRecord();
+    var f = ensureFormData('privacyForm', function (r) {
+      return {
+        participant_name: r.legalFirst + ' ' + r.legalLast,
+        notification_date: r.intakeDate || '',
+        participant_understands: false,
+        participant_signature: '',
+        worker_name: r.assignedWorker || '',
+        worker_signature: ''
+      };
+    });
+    return roleHint() + '<h2 class="panel-title">Edit Privacy Notification</h2>' +
+      '<p class="panel-intro">POPA/ATIA client privacy notification — read to the participant at intake. Both parties sign in the boxes below; signatures are saved as images in the Word form and PDF.</p>' +
+      '<div class="toolbar">' + picker() + '</div>' +
+      formUploadRow('privacy-form', 'Upload privacy notification') +
+      '<form class="form-editor" id="privacy-form-editor">' +
+      '<div class="form-grid">' +
+      ff('pn-participant', 'Participant name', f.participant_name) +
+      ff('pn-date', 'Notification date', f.notification_date, 'date') +
+      signatureField('pn-participant-sig', 'Participant signature') +
+      ff('pn-worker', 'Support worker name', f.worker_name) +
+      signatureField('pn-worker-sig', 'Support worker signature') +
+      '</div>' +
+      '<div class="form-section"><label style="font-size:.8rem;display:flex;align-items:center;gap:.4rem">' +
+      '<input type="checkbox" id="pn-understands"' + (f.participant_understands ? ' checked' : '') + '> ' +
+      'Participant understands — form has been read to them</label></div>' +
+      '<div class="form-actions">' +
+      '<button type="button" class="btn btn-primary" id="save-privacy-form">Save &amp; regenerate documents</button>' +
+      '<button type="button" class="btn" data-goto-tab="forms">View documents</button></div></form>';
+  }
+
+  function collectReferralForm() {
+    function splitList(s) {
+      return s.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    }
+    return {
+      legal_first: val('rf-legal-first'), legal_last: val('rf-legal-last'), middle_name: val('rf-middle'),
+      preferred_name: val('rf-preferred'),
+      pronouns: collectSingleCheckbox('rf-pronouns'),
+      pronouns_other: val('rf-pronouns-other'),
+      marital_status: collectSingleCheckbox('rf-marital'),
+      marital_status_other: val('rf-marital-other'),
+      dob: val('rf-dob'), birthplace: val('rf-birthplace'), health_care: val('rf-health'), sin: val('rf-sin'),
+      fps_orca: val('rf-fps'),
+      release_status: collectSingleCheckbox('rf-release-status'),
+      release_status_other: val('rf-release-other'),
+      release_date: val('rf-release-date'),
+      web_date: val('rf-web-date'), release_conditions: val('rf-release-conditions'), court_dates: val('rf-court-dates'),
+      charges_conditions: val('rf-charges'), priority_services: collectChecked('rf-priority'),
+      cultural_interests: splitList(val('rf-cultural')), life_skills: splitList(val('rf-life-skills')),
+      address: val('rf-address'), city: val('rf-city'), province: val('rf-province'), postal_code: val('rf-postal'),
+      phone: val('rf-phone'), email: val('rf-email'), contact_method: collectSingleCheckbox('rf-contact-method'),
+      referrer_name: val('rf-referrer-name'), referrer_phone: val('rf-referrer-phone'),
+      referrer_email: val('rf-referrer-email'), referrer_contact: val('rf-referrer-contact'),
+      completion_date: val('rf-completion-date'), completed_by: val('rf-completed-by')
+    };
+  }
+
+  function collectIntakeForm() {
+    var domains = {};
+    DOMAINS.forEach(function (d) {
+      var slug = d.replace(/\W+/g, '-');
+      domains[d] = {
+        priority: collectSingleCheckbox('if-' + slug + '-priority') || 'Not important',
+        priority_other: val('if-' + slug + '-priority-other'),
+        tried: val('if-' + slug + '-tried'),
+        worked: val('if-' + slug + '-worked'),
+        barriers: val('if-' + slug + '-barriers'),
+        resource: val('if-' + slug + '-resource')
+      };
+    });
+    return {
+      participant_name: val('if-participant-name'),
+      intake_date: val('if-intake-date'),
+      activities_incarcerated: val('if-activities'),
+      domains: domains,
+      cultural: collectChecked('if-cultural'),
+      life_skills: collectChecked('if-life-skills'),
+      safety_planning: val('if-safety')
+    };
+  }
+
+  function collectReportBack() {
+    var services = {};
+    REPORT_BACK_SERVICES.forEach(function (s) {
+      var slug = s.replace(/\W+/g, '-');
+      services[s] = {
+        date: val('rb-svc-' + slug + '-date'),
+        notes: val('rb-svc-' + slug + '-notes')
+      };
+    });
+    var prepared = val('rb-prepared-by');
+    return {
+      participant: val('rb-participant'), referral_id: val('rb-referral-id'), report_date: val('rb-date'),
+      worker: prepared, prepared_by: prepared, referrer: val('rb-referrer'), services: services
+    };
+  }
+
+  function collectPrivacyForm() {
+    var understands = document.getElementById('pn-understands');
+    return {
+      participant_name: val('pn-participant'),
+      notification_date: val('pn-date'),
+      participant_understands: understands ? understands.checked : false,
+      participant_signature: readSignature('pn-participant-sig'),
+      worker_name: val('pn-worker'),
+      worker_signature: readSignature('pn-worker-sig')
+    };
+  }
+
+  function saveForm(endpoint, payload, message) {
+    if (!state.selectedId) {
+      toast('Save failed: select a participant first.');
+      return Promise.resolve();
+    }
+    payload.changedBy = changedByLabel(state.selectedId);
+    return fetch('/api/referrals/' + state.selectedId + '/' + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.text().then(function (text) {
+        var body = {};
+        if (text) {
+          try { body = JSON.parse(text); } catch (e) { /* non-JSON error page */ }
+        }
+        if (!r.ok) throw new Error((body && body.error) || text || 'Save failed');
+        return body;
+      });
+    }).then(function (body) {
+      fileVersion = Date.now();
+      var note = message;
+      if (body && body.warnings && body.warnings.length) {
+        note += ' (' + body.warnings.join('; ') + ')';
+      }
+      toast(note);
+      return reload(state.selectedId);
+    }).catch(function (err) {
+      toast('Save failed: ' + err.message);
+    });
+  }
+
+  function uploadForm(formKey, file) {
+    var fd = new FormData();
+    fd.append('file', file);
+    return fetch('/api/referrals/' + state.selectedId + '/upload/' + formKey, {
+      method: 'POST',
+      body: fd
+    }).then(function (r) {
+      return r.json().then(function (body) {
+        if (!r.ok) throw new Error((body && body.error) || 'Upload failed');
+        return body;
+      });
+    }).then(function (body) {
+      fileVersion = Date.now();
+      var note = 'Form uploaded — fields imported and saved';
+      if (body && body.warnings && body.warnings.length) {
+        note += ' (' + body.warnings.join('; ') + ')';
+      }
+      toast(note);
+      return reload(state.selectedId);
+    }).catch(function (err) {
+      toast('Upload failed: ' + err.message);
+    });
+  }
+
+  function updateStatus(id, status, notes) {
+    return fetch('/api/referrals/' + id + '/status', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status: status,
+        changedBy: changedByLabel(id),
+        notes: notes || ''
+      })
+    }).then(function (r) {
+      return r.json().then(function (body) {
+        if (!r.ok) throw new Error((body && body.error) || 'Status update failed');
+        return body;
+      });
+    }).then(function () {
+      toast('Status saved — logged for SharePoint sync');
+      return reload();
+    }).catch(function (err) {
+      toast('Status update failed: ' + err.message);
+      return reload();
+    });
+  }
+
+  function openStatusModal(id, newStatus) {
+    var r = state.referrals[id];
+    var prev = r.status;
+    document.getElementById('modal-content').innerHTML =
+      '<button type="button" class="modal-close-x" data-close-modal aria-label="Close">&times;</button>' +
+      '<h3 style="margin-bottom:.65rem">Update status</h3>' +
+      '<p style="font-size:.84rem;margin-bottom:.75rem"><strong>' + esc(name(r)) + '</strong> (' + esc(id) + ')</p>' +
+      '<p style="font-size:.84rem;margin-bottom:.75rem">' + badge(prev) + ' → ' + badge(newStatus) + '</p>' +
+      '<div class="form-field"><label>Recorded by</label><input type="text" id="modal-status-by" value="' + esc(changedByLabel(id)) + '" readonly></div>' +
+      '<div class="form-field form-field-wide"><label for="modal-status-notes">Notes (optional — included in SharePoint sync)</label>' +
+      '<textarea id="modal-status-notes" rows="3" placeholder="Reason for change, next steps, etc."></textarea></div>' +
+      '<div class="modal-actions">' +
+      '<button type="button" class="btn" data-close-modal>Cancel</button>' +
+      '<button type="button" class="btn btn-primary" data-save-status="' + id + '" data-new-status="' + esc(newStatus) + '">Save status</button></div>';
+    document.getElementById('modal-backdrop').classList.add('open');
+  }
+
+  function renderTabs() {
+    document.getElementById('main-tabs').innerHTML = TABS.filter(function (t) { return t.roles.indexOf(currentRole) >= 0; })
+      .map(function (t) {
+        var extra = t.id === 'inbox' && stats().inbox ? ' (' + stats().inbox + ')' : '';
+        return '<button class="tab-btn' + (currentTab === t.id ? ' active' : '') + '" data-tab="' + t.id + '">' + t.label + extra + '</button>';
+      }).join('');
+  }
+
+  function renderMain() {
+    var html;
+    switch (currentTab) {
+      case 'dashboard': html = renderDashboard(); break;
+      case 'inbox': html = renderInbox(); break;
+      case 'referral-queue': html = renderQueue(); break;
+      case 'participants': html = renderParticipants(); break;
+      case 'status-log': html = renderStatusLog(); break;
+      case 'form-log': html = renderFormLog(); break;
+      case 'edit-referral': html = renderEditReferral(); break;
+      case 'edit-intake': html = renderEditIntake(); break;
+      case 'edit-privacy': html = renderEditPrivacy(); break;
+      case 'forms': html = renderForms(); break;
+      case 'meeting-log': html = renderMeetings(); break;
+      case 'edit-report-back': html = renderEditReportBack(); break;
+      case 'report-back': html = renderReportBack(); break;
+      default: html = renderDashboard();
+    }
+    document.getElementById('app-main').innerHTML = '<section class="panel active">' + html + '</section>';
+    bindEvents();
+    if (currentTab === 'edit-privacy') {
+      var rec = selectedRecord();
+      var pf = rec.privacyForm || {};
+      initSignaturePad('pn-participant-sig', pf.participant_signature || '');
+      initSignaturePad('pn-worker-sig', pf.worker_signature || '');
+    }
+  }
+
+  function showTab(id) {
+    var ok = TABS.some(function (t) { return t.id === id && t.roles.indexOf(currentRole) >= 0; });
+    currentTab = ok ? id : 'dashboard';
+    renderTabs();
+    renderMain();
+  }
+
+  function openAssignModal(id) {
+    var r = state.referrals[id];
+    document.getElementById('modal-content').innerHTML =
+      '<button type="button" class="modal-close-x" data-close-modal aria-label="Close">&times;</button>' +
+      '<h3 style="margin-bottom:.65rem">Assign worker</h3><p style="font-size:.84rem;margin-bottom:.75rem">' + name(r) + '</p>' +
+      '<div class="form-field"><label>Support Worker</label><select id="modal-worker">' + WORKERS.map(function (w) {
+        return '<option' + (r.assignedWorker === w ? ' selected' : '') + '>' + w + '</option>';
+      }).join('') + '</select></div>' +
+      '<div class="form-field"><label>Intake date</label><input type="date" id="modal-intake" value="' + (r.intakeDate || '') + '"></div>' +
+      '<div class="modal-actions"><button type="button" class="btn" data-close-modal>Cancel</button><button type="button" class="btn btn-primary" data-save-assign="' + id + '">Save</button></div>';
+    document.getElementById('modal-backdrop').classList.add('open');
+  }
+
+  function openMeetingModal() {
+    document.getElementById('modal-content').innerHTML =
+      '<button type="button" class="modal-close-x" data-close-modal aria-label="Close">&times;</button>' +
+      '<h3 style="margin-bottom:.65rem">Add meeting</h3>' +
+      '<div class="form-field"><label>Date</label><input type="date" id="m-date" value="' + new Date().toISOString().slice(0,10) + '"></div>' +
+      '<div class="form-field"><label>Summary</label><input type="text" id="m-summary" style="width:100%"></div>' +
+      '<div class="modal-actions"><button type="button" class="btn" data-close-modal>Cancel</button><button type="button" class="btn btn-primary" id="m-save">Save</button></div>';
+    document.getElementById('modal-backdrop').classList.add('open');
+  }
+
+  function bindEvents() {
+    var ps = document.getElementById('participant-select');
+    if (ps) ps.onchange = function () { reload(ps.value); };
+    [].forEach.call(document.querySelectorAll('.status-select'), function (sel) {
+      sel.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      sel.addEventListener('click', function (e) { e.stopPropagation(); });
+    });
+  }
+
+  function setupGlobalHandlers() {
+    document.getElementById('main-tabs').onclick = function (e) {
+      var b = e.target.closest('[data-tab]');
+      if (b) showTab(b.getAttribute('data-tab'));
+    };
+
+    document.getElementById('role-select').onchange = function () { currentRole = this.value; showTab(currentTab); };
+
+    document.getElementById('reset-demo-btn').onclick = function () {
+      if (confirm('Reset demo data and documents?')) {
+        fetch('/api/reset', { method:'POST' }).then(function () { toast('Demo reset'); reload(); });
+      }
+    };
+
+    document.getElementById('modal-backdrop').onclick = function (e) {
+      if (e.target === this) closeModal();
+    };
+
+    document.body.addEventListener('click', function (e) {
+      if (e.target.closest('[data-close-modal]')) {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      var saveAssign = e.target.closest('[data-save-assign]');
+      if (saveAssign) {
+        e.preventDefault();
+        var id = saveAssign.getAttribute('data-save-assign');
+        fetch('/api/referrals/' + id + '/assign', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+          worker: document.getElementById('modal-worker').value,
+          intakeDate: document.getElementById('modal-intake').value,
+          changedBy: roleLabel()
+        })}).then(function () { closeModal(); toast('Worker assigned — status logged'); reload(); });
+        return;
+      }
+      var saveStatus = e.target.closest('[data-save-status]');
+      if (saveStatus) {
+        e.preventDefault();
+        var sid = saveStatus.getAttribute('data-save-status');
+        var newSt = saveStatus.getAttribute('data-new-status');
+        var notesEl = document.getElementById('modal-status-notes');
+        closeModal();
+        updateStatus(sid, newSt, notesEl ? notesEl.value : '');
+        return;
+      }
+      if (e.target.id === 'm-save') {
+        e.preventDefault();
+        var r = state.referrals[state.selectedId];
+        fetch('/api/meetings', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+          participantId: state.selectedId,
+          date: document.getElementById('m-date').value,
+          worker: r.assignedWorker,
+          type: 'Follow-up',
+          summary: document.getElementById('m-summary').value,
+          domainsUpdated: [],
+          suicideCheck: 'No',
+          nextSteps: '',
+          nextAppt: ''
+        })}).then(function () { closeModal(); toast('Meeting saved'); reload(); });
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    document.getElementById('app-main').addEventListener('change', function (e) {
+      if (e.target.classList && e.target.classList.contains('single-select-cb') && e.target.checked) {
+        var group = e.target.getAttribute('data-group');
+        [].forEach.call(document.querySelectorAll('.single-select-cb[data-group="' + group + '"]'), function (cb) {
+          if (cb !== e.target) cb.checked = false;
+        });
+      }
+      if (e.target.classList && e.target.classList.contains('status-select')) {
+        var sid = e.target.getAttribute('data-status-id');
+        var newStatus = e.target.value;
+        var prev = state.referrals[sid] ? state.referrals[sid].status : '';
+        if (newStatus !== prev) {
+          e.target.value = prev;
+          openStatusModal(sid, newStatus);
+        }
+      }
+      if (e.target.classList && e.target.classList.contains('form-upload-input') && e.target.files && e.target.files[0]) {
+        var formKey = e.target.getAttribute('data-upload-form');
+        var file = e.target.files[0];
+        e.target.value = '';
+        uploadForm(formKey, file);
+      }
+    });
+
+    document.getElementById('app-main').onclick = function (e) {
+      // Button actions first — row-level data-select must not swallow these
+      var el = e.target.closest('[data-goto-forms]');
+      if (el) {
+        e.preventDefault();
+        reload(el.getAttribute('data-goto-forms')).then(function () { showTab('forms'); });
+        return;
+      }
+
+      el = e.target.closest('[data-assign]');
+      if (el) { openAssignModal(el.getAttribute('data-assign')); return; }
+
+      el = e.target.closest('[data-process]');
+      if (el) {
+        fetch('/api/inbox/' + el.getAttribute('data-process') + '/process', { method: 'POST' })
+          .then(function (r) {
+            return r.json().then(function (body) {
+              if (!r.ok) throw new Error((body && body.error) || 'Import failed');
+              return body;
+            });
+          })
+          .then(function (body) {
+            var note = 'Referral imported — open referral-application.docx to verify';
+            if (body && body.warnings && body.warnings.length) {
+              note += ' (' + body.warnings.join('; ') + ')';
+            }
+            toast(note);
+            reload();
+          })
+          .catch(function (err) { toast('Import failed: ' + err.message); });
+        return;
+      }
+
+      if (e.target.id === 'add-meeting-btn') { openMeetingModal(); return; }
+
+      el = e.target.closest('[data-goto-tab]');
+      if (el) { showTab(el.getAttribute('data-goto-tab')); return; }
+
+      el = e.target.closest('[data-signature-clear]');
+      if (el) {
+        clearSignaturePad(el.getAttribute('data-signature-clear'));
+        return;
+      }
+
+      if (e.target.id === 'save-referral-form') {
+        saveForm('referral-form', collectReferralForm(), 'Referral saved — new timestamped PDF created');
+        return;
+      }
+      if (e.target.id === 'save-intake-form') {
+        saveForm('intake-form', collectIntakeForm(), 'Intake saved — new timestamped PDF created');
+        return;
+      }
+      if (e.target.id === 'save-report-back') {
+        saveForm('report-back', collectReportBack(), 'Report back saved — new timestamped PDF created');
+        return;
+      }
+      if (e.target.id === 'save-privacy-form') {
+        saveForm('privacy-form', collectPrivacyForm(), 'Privacy notification saved — new timestamped PDF created');
+        return;
+      }
+
+      el = e.target.closest('[data-goto]');
+      if (el) { showTab(el.getAttribute('data-goto')); return; }
+
+      el = e.target.closest('[data-select]');
+      if (el) {
+        reload(el.getAttribute('data-select'));
+      }
+    };
+  }
+  setupGlobalHandlers();
+  fetchState().then(function (s) { state = s; render(); }).catch(function () {
+    document.getElementById('app-main').innerHTML = '<section class="panel active"><div class="form-guide"><h3>Start the demo server</h3><p>From this folder run:</p><pre>python build_demo_documents.py\npython serve_demo.py</pre><p>Then open <a href="http://127.0.0.1:8765">http://127.0.0.1:8765</a></p></div></section>';
+  });
+})();
+</script>
+</body>
+</html>

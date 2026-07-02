@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Otipaymsowin Data System — Demo &amp; Documentation</title>
+  <style>
+    :root { --brand: #4a3728; --accent: #8b6914; --accent-light: #c4a35a; --bg: #faf8f4; --border: #d4cbb8; --muted: #555; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3rem;
+      color: #2c2419;
+      line-height: 1.55;
+      background: #fff;
+    }
+    h1 { color: var(--brand); border-bottom: 3px solid var(--accent-light); padding-bottom: .45rem; margin-top: 0; font-size: 1.65rem; }
+    .meta { color: var(--muted); font-size: .92rem; margin-bottom: 2rem; }
+    .cards { display: grid; gap: 1rem; margin: 1.5rem 0; }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+    }
+    .card h2 { margin: 0 0 .35rem; font-size: 1.05rem; color: var(--accent); }
+    .card p { margin: 0 0 .85rem; font-size: .92rem; color: var(--muted); }
+    .card a {
+      display: inline-block;
+      background: var(--brand);
+      color: #fff;
+      text-decoration: none;
+      padding: .45rem .9rem;
+      border-radius: 6px;
+      font-size: .88rem;
+      font-weight: 600;
+    }
+    .card a:hover { background: var(--accent); }
+    .card.featured { border-color: var(--accent-light); background: #fff8e8; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+    code { background: #f0ead8; padding: .1rem .35rem; border-radius: 3px; font-size: .88em; }
+  </style>
+</head>
+<body>
+  <h1>Otipaymsowin Reintegration Centre — Data System</h1>
+  <p class="meta">Native Counselling Services of Alberta · Phase 1 prototype · June 2026</p>
+
+  <div class="cards">
+    <div class="card featured">
+      <h2>Interactive demo (read-only)</h2>
+      <p>Walk through the referral inbox, participant queue, form editors, and document tabs in your browser. Saving and Word/PDF export require the Windows desktop app.</p>
+      <a href="demo/">Open demo preview</a>
+    </div>
+
+    <div class="card">
+      <h2>SharePoint integration guide</h2>
+      <p>For IT and program leads — how the demo syncs CSV/JSON to SharePoint today and what to provision for production.</p>
+      <a href="sharepoint-guide.html">Open guide</a>
+    </div>
+
+    <div class="card">
+      <h2>State of the project</h2>
+      <p>What the desktop app does now, local data layout, sync files, and SharePoint placeholder map.</p>
+      <a href="project-state.html">Open document</a>
+    </div>
+
+    <div class="card">
+      <h2>Phase 1 implementation plan</h2>
+      <p>Full workflow design, automation vs human steps, and rollout phases.</p>
+      <a href="phase-1-plan.html">Open plan</a>
+    </div>
+  </div>
+
+  <footer>
+    <p>The full desktop demo runs on Windows with Microsoft Word installed (<code>Run Otipaymsowin.exe</code>).
+    Source code and build instructions are in the GitHub repository.</p>
+  </footer>
+</body>
+</html>

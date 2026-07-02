@@ -1,0 +1,493 @@
+{
+  "nextNum": 4,
+  "inbox": [
+    {
+      "id": "mail-1",
+      "processed": false,
+      "from": "Marcus Okemaw <community.program@gov.ab.ca>",
+      "date": "2026-06-22 09:14",
+      "subject": "Referral \u2014 Daniel Rain \u2014 Otipaymsowin Reintegration Centre",
+      "body": "Please find attached the completed referral and consent for Daniel Rain (preferred name Dan).\n\nRelease: Day Parole, effective 2026-06-15.\nPriority areas: Income, Basic Needs, ID Assistance.\n\nContact me if you need anything further.\n\nMarcus Okemaw\nCommunity Program Worker",
+      "attachment": "Inbox/Daniel-Rain-Referral-2026.docx"
+    }
+  ],
+  "referrals": {
+    "ORC-2026-0001": {
+      "id": "ORC-2026-0001",
+      "dateReceived": "2026-06-17",
+      "status": "Intake Scheduled",
+      "assignedWorker": "Support Worker A",
+      "intakeDate": "2026-06-27",
+      "statusUpdatedAt": "2026-06-17T11:00:00",
+      "statusUpdatedBy": "Admin Assistant",
+      "legalFirst": "James",
+      "legalLast": "Cardinal",
+      "preferredName": "Jamie",
+      "phone": "780-555-0142",
+      "releaseStatus": "Full Parole",
+      "priorityServices": [
+        "Housing",
+        "Employment",
+        "Mental Health"
+      ],
+      "referrerName": "Sarah Mitchell (Parole Officer)",
+      "adminNotes": "Referral complete \u2014 intake scheduled",
+      "reportBackRequested": false,
+      "referralForm": {
+        "legal_first": "James",
+        "legal_last": "Cardinal",
+        "preferred_name": "Jamie",
+        "middle_name": "Robert",
+        "pronouns": "He/Him",
+        "marital_status": "Single",
+        "dob": "1988-11-02",
+        "birthplace": "Edmonton, AB, Canada",
+        "release_status": "Full Parole",
+        "release_date": "2026-06-01",
+        "web_date": "2027-11-02",
+        "release_conditions": "Curfew 10pm; no contact with co-accused.",
+        "court_dates": "No",
+        "priority_services": [
+          "Housing",
+          "Employment",
+          "Mental Health"
+        ],
+        "cultural_interests": [
+          "Circles with Elders",
+          "Land Based Teachings"
+        ],
+        "life_skills": [
+          "Money Management",
+          "Cooking"
+        ],
+        "address": "8712 106 St NW",
+        "city": "Edmonton",
+        "province": "AB",
+        "postal_code": "T6E 3K4",
+        "phone": "780-555-0142",
+        "email": "jamie.cardinal.demo@example.com",
+        "contact_method": "Phone",
+        "referrer_name": "Sarah Mitchell (Parole Officer)",
+        "referrer_phone": "780-555-3300",
+        "referrer_email": "s.mitchell@gov.ab.ca",
+        "referrer_contact": "Email",
+        "charges_conditions": "Historical property offence \u2014 disclosure on file with referrer.",
+        "completion_date": "2026-06-17",
+        "completed_by": "Sarah Mitchell"
+      },
+      "intakeForm": {
+        "participant_name": "James Cardinal",
+        "intake_date": "2026-06-27",
+        "activities_incarcerated": "",
+        "domains": {
+          "Housing": {
+            "priority": "Not important",
+            "priority_other": "",
+            "tried": "",
+            "worked": "",
+            "barriers": "",
+            "resource": ""
+          },
+          "Income": {
+            "priority": "Not important",
+            "priority_other": "",
+            "tried": "",
+            "worked": "",
+            "barriers": "",
+            "resource": ""
+          },
+          "Employment": {
+            "priority": "Not important",
+            "priority_other": "",
+            "tried": "",
+            "worked": "",
+            "barriers": "",
+            "resource": ""
+          },
+          "Basic Needs": {
+            "priority": "Not important",
+            "priority_other": "",
+            "tried": "",
+            "worked": "",
+            "barriers": "",
+            "resource": ""
+          },
+          "Mental Health": {
+            "priority": "Not important",
+            "priority_other": "",
+            "tried": "",
+            "worked": "",
+            "barriers": "",
+            "resource": ""
+          },
+          "Physical Health": {
+            "priority": "Not important",
+            "priority_other": "",
+            "tried": "",
+            "worked": "",
+            "barriers": "",
+            "resource": ""
+          },
+          "Substance Use": {
+            "priority": "Not important",
+            "priority_other": "",
+            "tried": "",
+            "worked": "",
+            "barriers": "",
+            "resource": ""
+          },
+          "Education/Training": {
+            "priority": "Not important",
+            "priority_other": "",
+            "tried": "",
+            "worked": "",
+            "barriers": "",
+            "resource": ""
+          }
+        },
+        "cultural": [],
+        "life_skills": [],
+        "safety_planning": ""
+      },
+      "privacyForm": {
+        "participant_name": "James Cardinal",
+        "notification_date": "",
+        "participant_understands": false,
+        "participant_signature": "",
+        "worker_name": "",
+        "worker_signature": ""
+      },
+      "reportBack": {
+        "participant": "James Cardinal",
+        "referral_id": "ORC-2026-0001",
+        "report_date": "",
+        "worker": "",
+        "prepared_by": "",
+        "referrer": "",
+        "services": {
+          "Housing": {
+            "date": "",
+            "notes": ""
+          },
+          "Income": {
+            "date": "",
+            "notes": ""
+          },
+          "Employment": {
+            "date": "",
+            "notes": ""
+          },
+          "Career Training": {
+            "date": "",
+            "notes": ""
+          },
+          "Education/Training": {
+            "date": "",
+            "notes": ""
+          },
+          "Basic Needs": {
+            "date": "",
+            "notes": ""
+          },
+          "Mental Health": {
+            "date": "",
+            "notes": ""
+          },
+          "Physical Health": {
+            "date": "",
+            "notes": ""
+          },
+          "Substance Use": {
+            "date": "",
+            "notes": ""
+          },
+          "Cultural Connections": {
+            "date": "",
+            "notes": ""
+          },
+          "Life Skills Programs": {
+            "date": "",
+            "notes": ""
+          },
+          "Others": {
+            "date": "",
+            "notes": ""
+          }
+        }
+      }
+    },
+    "ORC-2026-0003": {
+      "id": "ORC-2026-0003",
+      "dateReceived": "2026-06-10",
+      "status": "Active",
+      "assignedWorker": "Support Worker B",
+      "intakeDate": "2026-06-10",
+      "enrollmentDate": "2026-06-10",
+      "statusUpdatedAt": "2026-06-10T14:30:00",
+      "statusUpdatedBy": "Support Worker B",
+      "legalFirst": "Maria",
+      "legalLast": "Whiteduck",
+      "preferredName": "Maria",
+      "phone": "780-555-0165",
+      "releaseStatus": "Full Parole",
+      "priorityServices": [
+        "Housing",
+        "Cultural Connection",
+        "Mental Health"
+      ],
+      "referrerName": "Sarah Mitchell (Parole Officer)",
+      "adminNotes": "Report back requested 2026-06-18",
+      "reportBackRequested": true,
+      "lastContact": "2026-06-17",
+      "nextAppt": "2026-06-24",
+      "referralForm": {
+        "legal_first": "Maria",
+        "legal_last": "Whiteduck",
+        "preferred_name": "Maria",
+        "pronouns": "She/Her",
+        "marital_status": "Divorced",
+        "dob": "1985-07-19",
+        "birthplace": "Maskwacis, AB, Canada",
+        "release_status": "Full Parole",
+        "release_date": "2026-06-01",
+        "web_date": "2026-08-15",
+        "release_conditions": "Weekly reporting to parole officer.",
+        "court_dates": "No",
+        "priority_services": [
+          "Housing",
+          "Mental Health",
+          "Substance Use",
+          "Cultural Connection"
+        ],
+        "cultural_interests": [
+          "Circles with Elders",
+          "Ceremonies",
+          "Land Based Teachings",
+          "Art"
+        ],
+        "life_skills": [
+          "Money Management",
+          "Budgeting",
+          "Cooking"
+        ],
+        "address": "4521 Calgary Trail NW",
+        "city": "Edmonton",
+        "province": "AB",
+        "postal_code": "T6H 4A6",
+        "phone": "780-555-0165",
+        "email": "maria.whiteduck.demo@example.com",
+        "contact_method": "Email",
+        "referrer_name": "Sarah Mitchell (Parole Officer)",
+        "referrer_phone": "780-555-3300",
+        "referrer_email": "s.mitchell@gov.ab.ca",
+        "referrer_contact": "Email",
+        "charges_conditions": "",
+        "completion_date": "2026-06-08",
+        "completed_by": "Sarah Mitchell"
+      },
+      "intakeForm": {
+        "participant_name": "Maria Whiteduck",
+        "intake_date": "2026-06-10",
+        "activities_incarcerated": "Completed carpentry program; participated in cultural circles; AA meetings.",
+        "domains": {
+          "Housing": {
+            "priority": "Urgent",
+            "tried": "Applied for subsidized housing",
+            "worked": "Temporary shelter placement",
+            "barriers": "Wait lists; ID requirements",
+            "resource": "Yes \u2014 Boyle Street Community Services"
+          },
+          "Income": {
+            "priority": "Important but not Urgent",
+            "tried": "AISH application started",
+            "worked": "Previous AISH approved pre-incarceration",
+            "barriers": "Documentation gaps",
+            "resource": "In progress"
+          },
+          "Employment": {
+            "priority": "Important but not Urgent",
+            "tried": "Resume workshop",
+            "worked": "Carpentry certificate from institution",
+            "barriers": "Record disclosure concerns",
+            "resource": "No"
+          },
+          "Mental Health": {
+            "priority": "Urgent",
+            "tried": "Counselling referral",
+            "worked": "Past counselling helpful",
+            "barriers": "Transportation",
+            "resource": "Pending intake"
+          },
+          "Substance Use": {
+            "priority": "Important but not Urgent",
+            "tried": "AA/NA meetings",
+            "worked": "AA in institution",
+            "barriers": "Community triggers",
+            "resource": "Yes \u2014 weekly AA meeting"
+          }
+        },
+        "cultural": [
+          "Circles with Elders/Knowledge Keepers",
+          "Ceremonies (Sweat)",
+          "Land Based Learnings",
+          "ART"
+        ],
+        "life_skills": [
+          "Money Management",
+          "Budgeting",
+          "Cooking",
+          "Partner"
+        ],
+        "safety_planning": "Safety planning reviewed \u2014 no immediate concerns. Supports identified."
+      },
+      "privacyForm": {
+        "participant_name": "Maria Whiteduck",
+        "notification_date": "2026-06-10",
+        "participant_understands": true,
+        "participant_signature": "Maria Whiteduck",
+        "worker_name": "Support Worker B",
+        "worker_signature": "Support Worker B"
+      },
+      "reportBack": {
+        "participant": "Maria Whiteduck",
+        "referral_id": "ORC-2026-0003",
+        "report_date": "2026-06-23",
+        "worker": "Support Worker B",
+        "prepared_by": "Support Worker B",
+        "referrer": "Sarah Mitchell (Parole Officer)",
+        "services": {
+          "Housing": {
+            "date": "2026-06-10",
+            "notes": "Temporary housing placement; subsidized housing wait list."
+          },
+          "Income": {
+            "date": "2026-06-17",
+            "notes": "AISH application in progress; documentation gaps for reinstatement."
+          },
+          "Mental Health": {
+            "date": "2026-06-10",
+            "notes": "Counselling referral pending community intake."
+          },
+          "Substance Use": {
+            "date": "2026-06-17",
+            "notes": "Weekly AA meeting attendance; community triggers discussed."
+          },
+          "Cultural Connections": {
+            "date": "2026-06-17",
+            "notes": "Elder circle referral pending schedule."
+          },
+          "Others": {
+            "date": "2026-06-23",
+            "notes": "Referrer requested update. No immediate safety concerns; safety planning reviewed."
+          }
+        }
+      }
+    }
+  },
+  "meetings": [
+    {
+      "participantId": "ORC-2026-0003",
+      "date": "2026-06-10",
+      "worker": "Support Worker B",
+      "type": "Intake",
+      "summary": "Initial intake completed. Housing identified as top priority. Referred to cultural programming.",
+      "domainsUpdated": [
+        "Housing",
+        "Mental Health",
+        "Cultural Connection"
+      ],
+      "suicideCheck": "Yes",
+      "nextSteps": "Follow up on housing application; schedule Elder circle",
+      "nextAppt": "2026-06-17"
+    },
+    {
+      "participantId": "ORC-2026-0003",
+      "date": "2026-06-17",
+      "worker": "Support Worker B",
+      "type": "Follow-up",
+      "summary": "Checked housing status \u2014 on wait list. Discussed budgeting. Connected to AA meeting.",
+      "domainsUpdated": [
+        "Housing",
+        "Income",
+        "Substance Use"
+      ],
+      "suicideCheck": "No",
+      "nextSteps": "Prepare report back for referrer",
+      "nextAppt": "2026-06-24"
+    }
+  ],
+  "statusLog": [
+    {
+      "id": "ST-0001",
+      "referralId": "ORC-2026-0003",
+      "participantName": "Maria Whiteduck",
+      "previousStatus": "",
+      "newStatus": "New",
+      "changedAt": "2026-06-10T09:00:00",
+      "changedBy": "Admin Assistant",
+      "source": "import",
+      "notes": "Referral received and filed."
+    },
+    {
+      "id": "ST-0002",
+      "referralId": "ORC-2026-0003",
+      "participantName": "Maria Whiteduck",
+      "previousStatus": "New",
+      "newStatus": "Intake Scheduled",
+      "changedAt": "2026-06-10T10:15:00",
+      "changedBy": "Admin Assistant",
+      "source": "assign",
+      "notes": "Support Worker B assigned; intake same day."
+    },
+    {
+      "id": "ST-0003",
+      "referralId": "ORC-2026-0003",
+      "participantName": "Maria Whiteduck",
+      "previousStatus": "Intake Scheduled",
+      "newStatus": "Active",
+      "changedAt": "2026-06-10T14:30:00",
+      "changedBy": "Support Worker B",
+      "source": "manual",
+      "notes": "Intake completed \u2014 enrolled in program."
+    },
+    {
+      "id": "ST-0004",
+      "referralId": "ORC-2026-0001",
+      "participantName": "James Cardinal (Jamie)",
+      "previousStatus": "New",
+      "newStatus": "Intake Scheduled",
+      "changedAt": "2026-06-17T11:00:00",
+      "changedBy": "Admin Assistant",
+      "source": "assign",
+      "notes": "Support Worker A assigned."
+    }
+  ],
+  "formChangeLog": [
+    {
+      "id": "FL-0001",
+      "referralId": "ORC-2026-0003",
+      "participantName": "Maria Whiteduck",
+      "formType": "referral-form",
+      "formLabel": "Referral Form",
+      "action": "save",
+      "changedAt": "2026-06-10T09:30:00",
+      "changedBy": "Admin Assistant",
+      "docxPath": "Participants/ORC-2026-0003/referral-application.docx",
+      "pdfPath": "Participants/ORC-2026-0003/signed-referral-20260610-093000-001.pdf",
+      "notes": "Initial referral filed."
+    },
+    {
+      "id": "FL-0002",
+      "referralId": "ORC-2026-0003",
+      "participantName": "Maria Whiteduck",
+      "formType": "intake-form",
+      "formLabel": "Intake Form",
+      "action": "save",
+      "changedAt": "2026-06-10T14:00:00",
+      "changedBy": "Support Worker B",
+      "docxPath": "Participants/ORC-2026-0003/new-intake-form.docx",
+      "pdfPath": "Participants/ORC-2026-0003/intake-consent-20260610-140000-001.pdf",
+      "notes": "Intake assessment completed."
+    }
+  ]
+}

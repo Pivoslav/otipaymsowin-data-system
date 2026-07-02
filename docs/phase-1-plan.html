@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Otipaymsowin — Full Implementation Plan</title>
+  <style>
+    :root {
+      --brand-dark: #4a3728;
+      --brand-mid: #8b6914;
+      --brand-light: #f5f0e6;
+      --brand-accent: #c4a35a;
+      --text: #2c2419;
+      --muted: #555;
+      --border: #d4cbb8;
+      --white: #fff;
+      --auto: #e8f4ea;
+      --human: #fef9e7;
+      --system: #ebf5fb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Georgia, serif;
+      background: #e8e2d8;
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .doc {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--white);
+      box-shadow: 0 4px 24px rgba(0,0,0,.12);
+    }
+
+    /* Cover */
+    .cover {
+      background: var(--brand-dark);
+      color: var(--white);
+      padding: 3rem 2.5rem;
+      page-break-after: always;
+    }
+    .cover .org { font-size: .95rem; opacity: .85; letter-spacing: .03em; }
+    .cover h1 { font-size: 1.85rem; margin: 1rem 0 .5rem; line-height: 1.25; }
+    .cover .program { font-size: 1.1rem; color: var(--brand-accent); margin-bottom: 2rem; }
+    .cover-meta { font-size: .88rem; opacity: .9; }
+    .cover-meta dt { font-weight: 600; margin-top: .75rem; }
+    .cover-meta dd { margin-left: 0; opacity: .85; }
+    .approach-badge {
+      display: inline-block;
+      background: var(--brand-accent);
+      color: var(--brand-dark);
+      font-weight: 700;
+      font-size: .8rem;
+      padding: .35rem .75rem;
+      border-radius: 4px;
+      margin-top: 1.5rem;
+    }
+
+    /* Body */
+    .body { padding: 2rem 2.5rem 3rem; }
+
+    h2 {
+      font-size: 1.35rem;
+      color: var(--brand-dark);
+      margin: 2.25rem 0 1rem;
+      padding-bottom: .4rem;
+      border-bottom: 3px solid var(--brand-accent);
+      page-break-after: avoid;
+    }
+    h2:first-child { margin-top: 0; }
+
+    h3 {
+      font-size: 1.05rem;
+      color: var(--brand-mid);
+      margin: 1.5rem 0 .65rem;
+      page-break-after: avoid;
+    }
+
+    h4 { font-size: .95rem; margin: 1rem 0 .5rem; color: var(--brand-dark); }
+
+    p { margin-bottom: .85rem; }
+
+    ul, ol { margin: 0 0 1rem 1.35rem; }
+    li { margin-bottom: .35rem; }
+
+    a { color: var(--brand-mid); }
+
+    .toc {
+      background: var(--brand-light);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .toc h2 { margin-top: 0; border: none; font-size: 1.1rem; }
+    .toc ol { margin-bottom: 0; }
+    .toc a { text-decoration: none; color: var(--brand-dark); }
+    .toc a:hover { text-decoration: underline; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .84rem;
+      margin: 1rem 0 1.25rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: .5rem .65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--brand-mid);
+      color: var(--white);
+      font-weight: 600;
+    }
+    tr:nth-child(even) { background: #faf8f4; }
+
+    code, .path {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: .82rem;
+      background: var(--brand-light);
+      padding: .1rem .35rem;
+      border-radius: 3px;
+    }
+
+    .path-block {
+      background: #2c2419;
+      color: #f5f0e6;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: .8rem;
+      padding: 1rem 1.25rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+      white-space: pre;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .callout {
+      border-left: 4px solid var(--brand-accent);
+      background: var(--brand-light);
+      padding: .85rem 1.1rem;
+      margin: 1rem 0;
+      font-size: .9rem;
+    }
+    .callout strong { color: var(--brand-dark); }
+
+    .legend { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+    .legend span {
+      font-size: .78rem;
+      padding: .25rem .55rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .legend-auto { background: var(--auto); color: #1e5631; }
+    .legend-human { background: var(--human); color: #7d6608; }
+    .legend-system { background: var(--system); color: #1a5276; }
+
+    td.auto { background: var(--auto) !important; }
+    td.human { background: var(--human) !important; }
+    td.system { background: var(--system) !important; }
+
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 1rem 0;
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+    .step-card-header {
+      background: var(--brand-dark);
+      color: var(--white);
+      padding: .65rem 1rem;
+      font-weight: 600;
+      font-size: .92rem;
+    }
+    .step-card-body { padding: 1rem 1.1rem; font-size: .9rem; }
+    .step-card-body dl { display: grid; grid-template-columns: 130px 1fr; gap: .35rem .75rem; }
+    .step-card-body dt { font-weight: 600; color: var(--brand-mid); }
+    .step-card-body dd { margin: 0; }
+
+    .arch-diagram {
+      background: var(--brand-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+      font-family: ui-monospace, monospace;
+      font-size: .78rem;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    /* System architecture diagram */
+    .sys-diagram { margin: 1.25rem 0 1.5rem; }
+
+    .sys-layer {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: .5rem;
+      background: var(--white);
+    }
+    .sys-layer-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: .65rem;
+    }
+
+    .sys-box {
+      background: var(--brand-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      text-align: center;
+      font-size: .88rem;
+    }
+    .sys-box strong { display: block; color: var(--brand-dark); font-size: .95rem; margin-bottom: .2rem; }
+    .sys-box small { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+
+    .sys-box-primary {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+      color: var(--white);
+      padding: 1rem 1.25rem;
+    }
+    .sys-box-primary strong { color: var(--white); font-size: 1.05rem; }
+    .sys-box-primary small { color: var(--brand-accent); }
+
+    .sys-box-storage {
+      background: var(--white);
+      border: 2px solid var(--brand-mid);
+    }
+
+    .sys-flow-arrow {
+      text-align: center;
+      color: var(--brand-mid);
+      font-size: .8rem;
+      font-weight: 600;
+      padding: .35rem 0;
+    }
+
+    .sys-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: .65rem;
+    }
+    .sys-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .65rem;
+      margin-top: .65rem;
+    }
+    .sys-grid-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+      margin-top: .65rem;
+    }
+
+    .sys-connector-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin: .5rem 0;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+    .sys-connector-row span {
+      background: var(--brand-light);
+      border: 1px dashed var(--border);
+      border-radius: 4px;
+      padding: .2rem .5rem;
+    }
+
+    @media (max-width: 640px) {
+      .sys-grid-3, .sys-grid-2, .sys-grid-inner { grid-template-columns: 1fr; }
+    }
+
+    .sync-table td:first-child { font-weight: 600; color: var(--brand-dark); }
+
+    .checklist { list-style: none; margin-left: 0; }
+    .checklist li {
+      padding: .4rem 0 .4rem 1.75rem;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .checklist li::before {
+      content: "☐";
+      position: absolute;
+      left: 0;
+      color: var(--brand-mid);
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: .78rem;
+      color: var(--muted);
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Option tabs */
+    .option-tabs-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--brand-dark);
+      border-bottom: 3px solid var(--brand-accent);
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    .option-tabs-label {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: rgba(255,255,255,.6);
+      padding: .5rem 1.5rem 0;
+    }
+    .option-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      padding: .5rem 1rem .75rem;
+    }
+    .option-tab {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.25);
+      color: rgba(255,255,255,.85);
+      padding: .55rem .9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .82rem;
+      font-family: inherit;
+      text-align: left;
+      transition: background .15s, border-color .15s;
+      flex: 1;
+      min-width: 140px;
+    }
+    .option-tab:hover { background: rgba(255,255,255,.1); }
+    .option-tab.active {
+      background: var(--brand-light);
+      color: var(--brand-dark);
+      border-color: var(--brand-accent);
+      font-weight: 600;
+    }
+    .option-tab .tab-name { display: block; font-weight: 600; margin-bottom: .15rem; }
+    .option-tab .tab-licenses { display: block; font-size: .72rem; opacity: .85; font-weight: 400; }
+    .option-tab.active .tab-licenses { color: var(--muted); }
+
+    .option-panel { display: none !important; }
+    .option-panel.active { display: block !important; }
+
+    #plan-option-indicator {
+      font-weight: 600;
+      color: var(--brand-mid);
+      margin-bottom: .75rem;
+    }
+
+    #plan-options-content {
+      scroll-margin-top: 100px;
+    }
+
+    .shared-section {
+      padding: 1.75rem 2.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .option-panel .body-inner { padding: 1.75rem 2.5rem 3rem; }
+
+    .compare-table .rec { background: #e8f4ea !important; font-weight: 600; }
+    .option-badge {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .2rem .5rem;
+      border-radius: 4px;
+      margin-left: .5rem;
+      vertical-align: middle;
+    }
+    .badge-full { background: #d5f5e3; color: #1e5631; }
+    .badge-mid { background: #fcf3cf; color: #7d6608; }
+    .badge-basic { background: #ebf5fb; color: #1a5276; }
+    .badge-web { background: #e8daef; color: #512e5f; }
+    .badge-excel-auto { background: #fdebd0; color: #7e5109; }
+    .badge-norec { background: #fadbd8; color: #922; }
+    .badge-script { background: #d6eaf8; color: #1a5276; }
+
+    .not-rec-section {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-top: 1.25rem;
+      font-size: .9rem;
+    }
+    .not-rec-section h3 { margin-top: 0; color: #922; font-size: .95rem; }
+
+    @media print {
+      body { background: white; }
+      .doc { box-shadow: none; max-width: none; }
+      .option-tabs-wrap { display: none; }
+      .option-panel { display: none !important; }
+      .option-panel.print-active { display: block !important; }
+      .shared-section { page-break-after: avoid; }
+      .toc a { color: inherit; }
+      h2 { page-break-before: always; }
+      h2:first-of-type { page-break-before: avoid; }
+      .cover { page-break-after: always; }
+    }
+  </style>
+  <script>
+    function switchPlanOption(id) {
+      var tabs = document.querySelectorAll('.option-tab');
+      var panels = document.querySelectorAll('.option-panel');
+      var i, btn, panel, label = '';
+
+      for (i = 0; i < tabs.length; i++) {
+        btn = tabs[i];
+        if (btn.getAttribute('data-option') === id) {
+          btn.classList.add('active');
+          if (btn.querySelector('.tab-name')) {
+            label = btn.querySelector('.tab-name').textContent.replace(/\s*\(Recommended\)\s*/g, '').trim();
+          }
+        } else {
+          btn.classList.remove('active');
+        }
+      }
+
+      for (i = 0; i < panels.length; i++) {
+        panel = panels[i];
+        if (panel.id === id) {
+          panel.classList.add('active', 'print-active');
+        } else {
+          panel.classList.remove('active', 'print-active');
+        }
+      }
+
+      var indicator = document.getElementById('plan-option-indicator');
+      if (indicator && label) {
+        indicator.textContent = 'Viewing: ' + label;
+      }
+
+      var anchor = document.getElementById('plan-options-content');
+      if (anchor && anchor.scrollIntoView) {
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.option-tab').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          switchPlanOption(btn.getAttribute('data-option'));
+        });
+      });
+    });
+  </script>
+</head>
+<body>
+<div class="doc">
+
+  <!-- COVER -->
+  <header class="cover">
+    <p class="org">Native Counselling Services of Alberta</p>
+    <h1>Otipaymsowin Reintegration Centre<br>Data Collection System</h1>
+    <p class="program">Full Implementation Plan — Phase 1 &amp; 2</p>
+    <dl class="cover-meta">
+      <dt>Prepared for</dt>
+      <dd>Madeleine</dd>
+      <dt>Date</dt>
+      <dd>June 23, 2026</dd>
+      <dt>Contract milestones</dt>
+      <dd>Plan due June 24 · Review by June 30 · Final product July 3, 2026</dd>
+    </dl>
+    <span class="approach-badge">M365 options (A–E) and local-script options (F–H) — select the tab that fits your licensing and workflow</span>
+  </header>
+
+  <!-- OPTION TABS -->
+  <div class="option-tabs-wrap">
+    <p class="option-tabs-label">Implementation option</p>
+    <div class="option-tabs" role="tablist">
+      <button class="option-tab active" data-option="option-full" role="tab" type="button" onclick="switchPlanOption('option-full')">
+        <span class="tab-name">A — Full <span class="option-badge badge-full">Recommended</span></span>
+        <span class="tab-licenses">Power Apps + Power Automate + SharePoint</span>
+      </button>
+      <button class="option-tab" data-option="option-automate" role="tab" type="button" onclick="switchPlanOption('option-automate')">
+        <span class="tab-name">B — Automate + SharePoint</span>
+        <span class="tab-licenses">Power Automate + SharePoint lists (no Power Apps)</span>
+      </button>
+      <button class="option-tab" data-option="option-excel-auto" role="tab" type="button" onclick="switchPlanOption('option-excel-auto')">
+        <span class="tab-name">C — Excel + Automate</span>
+        <span class="tab-licenses">Power Automate + Excel workbook on SharePoint</span>
+      </button>
+      <button class="option-tab" data-option="option-basic" role="tab" type="button" onclick="switchPlanOption('option-basic')">
+        <span class="tab-name">D — Basic M365</span>
+        <span class="tab-licenses">SharePoint + Excel (no premium licenses)</span>
+      </button>
+      <button class="option-tab" data-option="option-webapp" role="tab" type="button" onclick="switchPlanOption('option-webapp')">
+        <span class="tab-name">E — Custom Web App</span>
+        <span class="tab-licenses">Web app + SharePoint (+ optional Automate)</span>
+      </button>
+      <button class="option-tab" data-option="option-script-light" role="tab" type="button" onclick="switchPlanOption('option-script-light')">
+        <span class="tab-name">F — Scripts + Local UI</span>
+        <span class="tab-licenses">Python toolkit · light manual input</span>
+      </button>
+      <button class="option-tab" data-option="option-script-medium" role="tab" type="button" onclick="switchPlanOption('option-script-medium')">
+        <span class="tab-name">G — Scripts + SharePoint</span>
+        <span class="tab-licenses">SharePoint Lists + Python helpers · medium manual</span>
+      </button>
+      <button class="option-tab" data-option="option-script-heavy" role="tab" type="button" onclick="switchPlanOption('option-script-heavy')">
+        <span class="tab-name">H — Scripts Assist</span>
+        <span class="tab-licenses">SharePoint Lists · PDF/backup scripts only</span>
+      </button>
+      <button class="option-tab" data-option="option-notrec" role="tab" type="button" onclick="switchPlanOption('option-notrec')">
+        <span class="tab-name">Not Recommended</span>
+        <span class="tab-licenses">Excel macros · Google Workspace</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SHARED (all options) -->
+  <div class="shared-section">
+    <h2 style="margin-top:0">Applies to All Options</h2>
+    <p>I'm proposing the same program workflow across every option: referral queue, living participant record (both forms kept and editable), meeting log, and report back. Both the <strong>Referral / Centre Intake Form</strong> and the <strong>New Intake Form</strong> stay with each participant — filled out and updated from the Data System where relevant, with signed PDFs stored alongside.</p>
+
+    <h3>Three connected views</h3>
+    <table>
+      <thead><tr><th>View</th><th>Primary user</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Referral Queue</strong></td><td>Admin → Support Workers</td><td>Track referrals, assign workers, schedule intake</td></tr>
+        <tr><td><strong>Participant Record</strong></td><td>Support Workers</td><td>Both forms — referral data + intake assessment, updated at each meeting</td></tr>
+        <tr><td><strong>Report Back</strong></td><td>Support Workers → Referrers</td><td>Summarized update for Parole / Probation / Community programs</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Edit once — updates everywhere</h3>
+    <p>Whichever option you choose, I will build it as a <strong>single editable record</strong> per participant. Your staff edit in one place; linked views and exports reflect the latest data. Signed PDFs live in each participant's folder alongside structured data.</p>
+
+    <h3>What the Data System actually needs</h3>
+    <p><strong>Excel is not a requirement.</strong> The demo workbook exists so you can preview field layout and tabs — it is not the architecture. What matters is:</p>
+    <ul>
+      <li><strong>Edit once</strong> — one participant record, both forms, meeting log, linked by ID</li>
+      <li><strong>Automation</strong> — referral filing, folder creation, notifications, report PDFs (as much as licenses allow)</li>
+      <li><strong>Right place for everything</strong> — structured data in a real database layer · signed PDFs in each participant's SharePoint folder</li>
+    </ul>
+    <p>The database layer can be <strong>SharePoint Lists</strong> (Options A, B, E), a <strong>local structured store</strong> behind a browser UI (Option F), or — only if you specifically want spreadsheets — an Excel workbook (Options C, D). I do not recommend defaulting to Excel unless staff strongly prefer that editing experience.</p>
+
+    <h3>Microsoft 365 options (A–E)</h3>
+    <p>These assume NCSA's existing Outlook and SharePoint environment. I recommend <strong>Option A</strong> if Power Apps and Power Automate licenses are available.</p>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>A — Full</th>
+          <th>B — Automate + SP</th>
+          <th>C — Excel + Automate</th>
+          <th>D — Basic M365</th>
+          <th>E — Web App</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Licenses</strong></td><td class="rec">Power Apps + Automate</td><td>Power Automate</td><td>Power Automate</td><td>M365 / SharePoint only</td><td>SharePoint (+ Automate optional)</td></tr>
+        <tr><td><strong>Staff entry point</strong></td><td class="rec">Power App</td><td>SharePoint site</td><td>Excel workbook</td><td>Excel workbook</td><td>Browser web app</td></tr>
+        <tr><td><strong>Data storage</strong></td><td class="rec">SharePoint Lists</td><td>SharePoint Lists</td><td>Excel tabs</td><td>Excel tabs</td><td>SharePoint Lists</td></tr>
+        <tr><td><strong>Email automation</strong></td><td class="rec">4 flows</td><td>4 flows</td><td>Partial (file to folder + notify; row creation may need manual step)</td><td>Manual</td><td>Same as A/B if Automate added</td></tr>
+        <tr><td><strong>Intake UX</strong></td><td class="rec">Best — guided app</td><td>SharePoint list forms</td><td>Excel tabs</td><td>Excel tabs</td><td>Best — matches HTML demo exactly</td></tr>
+        <tr><td><strong>Maintained by</strong></td><td class="rec">NCSA IT</td><td>NCSA IT</td><td>NCSA IT</td><td>NCSA IT</td><td>Me (with NCSA IT hosting)</td></tr>
+        <tr><td><strong>Best when</strong></td><td class="rec">Full licenses available</td><td>Automate yes, Power Apps no</td><td>Staff strongly prefer spreadsheets</td><td>Spreadsheet-only · no premium licenses</td><td>You want the demo UX without Power Apps</td></tr>
+        <tr><td><strong>Trade-off</strong></td><td>Premium licenses</td><td>Plain SharePoint UI</td><td>Excel as database — weaker automation</td><td>Most manual · Excel as database</td><td>Hosting, auth, ongoing dev</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Local script options (F–H)</h3>
+    <p>These use <strong>Python scripts in this repo</strong> — no Power Apps or Power Automate required. Like Options A, B, and E, the primary path is <strong>not Excel</strong>: staff use a browser UI or SharePoint Lists; scripts handle IDs, folders, linking, and PDF export. SharePoint stores signed PDFs either way.</p>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>F — Scripts + Local UI</th>
+          <th>G — Scripts + SharePoint</th>
+          <th>H — Scripts Assist</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Licenses needed</strong></td><td>None beyond M365 / SharePoint for file storage</td><td>Same</td><td>Same</td></tr>
+        <tr><td><strong>Staff entry point</strong></td><td>Browser UI (I extend the HTML demo) backed by a small local Python app</td><td>SharePoint Lists (same schema as Option B)</td><td>SharePoint Lists — manual entry only</td></tr>
+        <tr><td><strong>Data storage</strong></td><td>SQLite or JSON locally · sync/export to SharePoint optional</td><td>SharePoint Lists</td><td>SharePoint Lists</td></tr>
+        <tr><td><strong>What I automate</strong></td><td>Referral ID, folders, form linking, report PDF, optional email attachment import</td><td>Folder creation, ID generation, report PDF, list row creation via script menu</td><td>Report Back PDF export, list backup export only</td></tr>
+        <tr><td><strong>What staff do manually</strong></td><td>Review email · confirm import · assign worker · intake conversation</td><td>All form fields in SharePoint · run script shortcuts at key steps</td><td>Everything in SharePoint except PDF generation and backup</td></tr>
+        <tr><td><strong>Manual input level</strong></td><td>Light</td><td>Medium</td><td>Heavy</td></tr>
+        <tr><td><strong>Maintained by</strong></td><td>Me</td><td>Me</td><td>Me</td></tr>
+        <tr><td><strong>Best when</strong></td><td>You want the demo UX without M365 premium licenses</td><td>You want SharePoint as source of truth with script helpers</td><td>You want minimal tooling and lowest build scope</td></tr>
+        <tr><td><strong>Trade-off</strong></td><td>Requires Python on one shared PC or local install; not cloud-native</td><td>Plain SharePoint forms · staff must run scripts at key steps</td><td>Most admin time per referral</td></tr>
+      </tbody>
+    </table>
+
+    <div class="not-rec-section">
+      <h3>Not recommended as primary system</h3>
+      <ul>
+        <li><strong>Excel + VBA macros</strong> — Often blocked by IT; breaks in Excel Online. See the <em>Not Recommended</em> tab.</li>
+        <li><strong>Google Workspace</strong> — Ruled out; NCSA uses Microsoft 365.</li>
+      </ul>
+    </div>
+
+    <div class="callout">
+      <strong>What I need from you, Madeleine:</strong> Confirm with NCSA IT which licenses are available, then review the matching tab below. I recommend <strong>Option A</strong> when Power Apps and Power Automate are in scope; <strong>Option B</strong> if you have Automate but not Power Apps; <strong>Option F</strong> if you want form-style editing without premium licenses and without Excel as the database. Options C and D are spreadsheet-first fallbacks — include them only if staff specifically want Excel.
+    </div>
+
+    <p id="plan-option-indicator">Viewing: A — Full</p>
+  </div>
+
+  <div id="plan-options-content">
+
+  <!-- ═══════════ OPTION A — FULL ═══════════ -->
+  <div id="option-full" class="option-panel active print-active">
+  <div class="body body-inner">
+
+    <nav class="toc">
+      <h2>Option A — Contents</h2>
+      <ol>
+        <li><a href="#full-summary">Overview</a></li>
+        <li><a href="#full-architecture">Where Everything Lives</a></li>
+        <li><a href="#full-setup">Setup Requirements</a></li>
+        <li><a href="#full-lists">SharePoint Lists</a></li>
+        <li><a href="#full-automate">Power Automate Flows</a></li>
+        <li><a href="#full-powerapp">Power App Interface</a></li>
+        <li><a href="#full-workflows">Staff Workflows</a></li>
+        <li><a href="#full-schedule">Schedule &amp; Success Criteria</a></li>
+      </ol>
+    </nav>
+
+    <section id="full-summary">
+      <h2>Option A — Full Stack Overview</h2>
+      <p><span class="option-badge badge-full">Power Apps + Power Automate + SharePoint</span></p>
+      <p>My recommended path if licenses are available. Your staff use a dedicated Power App; Power Automate handles email filing, notifications, and record creation; SharePoint stores all data and signed PDFs.</p>
+      <ul>
+        <li><strong>Power App</strong> — form-style intake, role-based screens, tablet-friendly</li>
+        <li><strong>Power Automate</strong> — 4 flows (email intake, assignment, meeting sync, report PDF)</li>
+        <li><strong>SharePoint Lists</strong> — single source of truth, linked by participant ID</li>
+      </ul>
+      <div class="legend">
+        <span class="legend-auto">Automated</span>
+        <span class="legend-human">Human input</span>
+        <span class="legend-system">System-generated</span>
+      </div>
+    </section>
+
+    <!-- 2. ARCHITECTURE -->
+    <section id="full-architecture">
+      <h2>Where Everything Lives</h2>
+      <p>All components sit inside the NCSA Microsoft 365 tenant. Your staff use one app; data and documents live in SharePoint; automation runs in the background.</p>
+
+      <div class="sys-diagram">
+
+        <div class="sys-layer">
+          <div class="sys-layer-label">Staff entry point — where daily work happens</div>
+          <div class="sys-box sys-box-primary">
+            <strong>Power App: "Otipaymsowin Centre"</strong>
+            <small>M365 app launcher · browser bookmark · optional Teams tab<br>Admin Assistants &amp; Support Workers open this only</small>
+          </div>
+        </div>
+
+        <div class="sys-flow-arrow">↓ &nbsp; reads &amp; writes participant data &nbsp; ↓</div>
+
+        <div class="sys-layer">
+          <div class="sys-layer-label">Microsoft 365 — infrastructure (staff do not open these directly)</div>
+          <div class="sys-grid-3">
+            <div class="sys-box">
+              <strong>Outlook</strong>
+              <small>Shared mailbox<br><code>OtipaymsowinReintegration@ncsa.ca</code><br>Referrals arrive here</small>
+            </div>
+            <div class="sys-box">
+              <strong>Power Automate</strong>
+              <small>4 cloud flows<br>Email filing · notifications · record creation · PDF save</small>
+            </div>
+            <div class="sys-box sys-box-storage">
+              <strong>SharePoint Site</strong>
+              <small><code>…/sites/otipaymsowin</code><br>Lists + document folders<br>Single source of truth</small>
+            </div>
+          </div>
+
+          <div class="sys-connector-row">
+            <span>Outlook → triggers → Power Automate</span>
+            <span>Power Automate → creates/updates → SharePoint</span>
+            <span>Power App → reads/writes → SharePoint</span>
+          </div>
+
+          <div class="sys-grid-2">
+            <div>
+              <div class="sys-layer-label" style="margin-top:.25rem">SharePoint Lists (live data)</div>
+              <div class="sys-grid-inner">
+                <div class="sys-box"><strong>Referrals</strong></div>
+                <div class="sys-box"><strong>Participants</strong></div>
+                <div class="sys-box"><strong>Domain Assessments</strong></div>
+                <div class="sys-box"><strong>Meetings</strong></div>
+                <div class="sys-box"><strong>Report Backs</strong></div>
+                <div class="sys-box"><strong>Staff Directory</strong></div>
+              </div>
+            </div>
+            <div>
+              <div class="sys-layer-label" style="margin-top:.25rem">Document library (signed PDFs)</div>
+              <div class="sys-box">
+                <strong>ParticipantDocuments</strong>
+                <small>One folder per participant<br>signed-referral.pdf · intake-consent.pdf · report-back.pdf</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <h3>What staff open vs. what IT sets up</h3>
+      <table>
+        <thead>
+          <tr><th>Component</th><th>Who sets it up</th><th>Who uses it daily</th><th>Where to access</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Power App</strong></td>
+            <td>I + NCSA IT publish</td>
+            <td>Admin Assistant, Support Workers, Supervisor</td>
+            <td>M365 app launcher · bookmark · Teams tab (optional)</td>
+          </tr>
+          <tr>
+            <td><strong>SharePoint site</strong></td>
+            <td>NCSA IT creates site; I build lists</td>
+            <td>Supervisor only (audit/view); staff use Power App instead</td>
+            <td><code>https://[tenant].sharepoint.com/sites/otipaymsowin</code></td>
+          </tr>
+          <tr>
+            <td><strong>Shared Outlook mailbox</strong></td>
+            <td>Already exists</td>
+            <td>Admin Assistant monitors; automation reads inbound mail</td>
+            <td>Outlook → shared mailbox <code>OtipaymsowinReintegration@ncsa.ca</code></td>
+          </tr>
+          <tr>
+            <td><strong>Power Automate flows</strong></td>
+            <td>I build flows; IT approves connections</td>
+            <td>Nobody — runs automatically</td>
+            <td>make.powerautomate.com (admin only)</td>
+          </tr>
+          <tr>
+            <td><strong>Participant PDF folders</strong></td>
+            <td>Auto-created by flow</td>
+            <td>Admin uploads signed PDFs via Power App</td>
+            <td>Inside Power App → Referral detail → Upload document</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Staff entry point (single URL):</strong> The Power App named <em>"Otipaymsowin Centre"</em> is the only place your Admin Assistants and Support Workers go for daily work. Everything else is infrastructure I set up for you.
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="full-setup">
+      <h2>Setup Requirements</h2>
+      <p>Before I begin development (June 25), NCSA IT and I need to complete the following.</p>
+
+      <h3>4.1 NCSA IT prerequisites</h3>
+      <ul class="checklist">
+        <li>Create SharePoint site <strong>Otipaymsowin-Reintegration</strong> (Team site or Communication site)</li>
+        <li>Confirm Power Apps and Power Automate licenses for staff who will use the app (Admin + Support Workers + Supervisor)</li>
+        <li>Grant me (or project admin) Site Owner access to the SharePoint site</li>
+        <li>Grant Power Automate permission to connect to the shared mailbox <code>OtipaymsowinReintegration@ncsa.ca</code></li>
+        <li>Create M365 security groups: <code>ORC-Admins</code>, <code>ORC-Workers</code>, <code>ORC-Supervisors</code></li>
+        <li>Assign staff to groups (names from Madeleine)</li>
+        <li>Provide NCSA logo file (PNG/SVG) for Power App header and Report Back PDF</li>
+      </ul>
+
+      <h3>4.2 My build tasks</h3>
+      <ul class="checklist">
+        <li>Create 6 SharePoint lists with columns defined in Section 5</li>
+        <li>Create <code>ParticipantDocuments</code> document library with folder-per-participant structure</li>
+        <li>Build 4 Power Automate flows (Section 7)</li>
+        <li>Build Power App with 8 screens (Section 8)</li>
+        <li>Configure list-level and column-level permissions for sensitive fields</li>
+        <li>Apply NCSA / Otipaymsowin branding</li>
+        <li>Publish app to <code>ORC-Admins</code>, <code>ORC-Workers</code>, <code>ORC-Supervisors</code></li>
+        <li>Write 1-page staff quick-start guide</li>
+      </ul>
+
+      <h3>4.3 SharePoint site structure (final state)</h3>
+      <div class="path-block">https://[tenant].sharepoint.com/sites/otipaymsowin/
+│
+├── Lists/
+│   ├── Referrals
+│   ├── Participants
+│   ├── DomainAssessments
+│   ├── Meetings
+│   ├── ReportBacks
+│   └── StaffDirectory
+│
+├── ParticipantDocuments/          ← document library
+│   ├── ORC-2026-0001/
+│   │   ├── signed-referral.pdf
+│   │   └── intake-consent.pdf
+│   ├── ORC-2026-0002/
+│   │   └── signed-referral.pdf
+│   └── ...
+│
+└── (optional) Templates/
+    └── report-back-template.docx</div>
+    </section>
+
+    <!-- 4. LISTS -->
+    <section id="full-lists">
+      <h2>SharePoint Lists — Data Layer</h2>
+      <p>Each list is the authoritative store for one type of record. The Power App reads and writes to these lists — staff edit through the app, and all views stay in sync (see Section 3). Staff never edit lists directly in SharePoint.</p>
+
+      <h3>5.1 Referrals list</h3>
+      <p><strong>Purpose:</strong> One row per incoming application from email or manual entry.</p>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ReferralID</td><td>Auto (ORC-YYYY-####)</td><td class="system">System</td></tr>
+          <tr><td>DateReceived</td><td>Date</td><td class="auto">Email arrival or manual</td></tr>
+          <tr><td>Status</td><td>Choice</td><td class="human">Admin / Worker updates via app</td></tr>
+          <tr><td>AssignedWorker</td><td>Lookup → StaffDirectory</td><td class="human">Admin assigns</td></tr>
+          <tr><td>IntakeDate</td><td>Date</td><td class="human">Worker schedules</td></tr>
+          <tr><td>LegalFirstName, LegalLastName, … (48 referral fields)</td><td>Various</td><td class="human">Admin enters from form/email</td></tr>
+          <tr><td>SIN, AlbertaHealthCare</td><td>Text (restricted column)</td><td class="human">Admin only — restricted view</td></tr>
+          <tr><td>DocumentsFolderUrl</td><td>URL</td><td class="auto">Flow creates on new referral</td></tr>
+          <tr><td>EmailAttachmentLink</td><td>URL</td><td class="auto">Flow saves original attachment</td></tr>
+          <tr><td>AdminNotes</td><td>Long text</td><td class="human">Admin internal notes</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Status values:</strong> New → Assigned → Intake Scheduled → Active → Closed · Declined</p>
+
+      <h3>5.2 Participants list</h3>
+      <p><strong>Purpose:</strong> Master registry — created automatically when referral is assigned.</p>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Type</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ParticipantID</td><td>Text (= ReferralID)</td><td class="system">Copied from referral</td></tr>
+          <tr><td>Referral</td><td>Lookup → Referrals</td><td class="system">Link</td></tr>
+          <tr><td>All referral demographic fields</td><td>Various</td><td class="system">Copied — no re-entry</td></tr>
+          <tr><td>EnrollmentDate</td><td>Date</td><td class="auto">Set when status → Active</td></tr>
+          <tr><td>LastContactDate</td><td>Date</td><td class="auto">Updated when meeting saved</td></tr>
+          <tr><td>NextAppointment</td><td>Date</td><td class="human">Worker sets in meeting log</td></tr>
+          <tr><td>ActivitiesIncarcerated</td><td>Long text</td><td class="human">Worker at intake</td></tr>
+          <tr><td>ReportBackRequested</td><td>Yes/No</td><td class="human">Worker or Admin flags</td></tr>
+          <tr><td>ClosureDate, ClosureReason</td><td>Date / Choice</td><td class="human">Worker at closure</td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.3 DomainAssessments list</h3>
+      <p><strong>Purpose:</strong> One row per domain per participant (8 rows per person). Updated at each meeting.</p>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Values</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Participant</td><td>Lookup → Participants</td></tr>
+          <tr><td>Domain</td><td>Housing · Income · Employment · Basic Needs · Mental Health · Physical Health · Substance Use · Education/Training</td></tr>
+          <tr><td>Priority</td><td>Urgent · Important but not Urgent · Not Important · Other</td></tr>
+          <tr><td>WhatTried, WhatWorked, Barriers</td><td>Long text — worker enters from conversation</td></tr>
+          <tr><td>ResourceConnected</td><td>Yes/No + notes</td></tr>
+          <tr><td>SuicideCheck</td><td>Yes/No — required when Mental Health domain edited</td></tr>
+          <tr><td>LastUpdated, UpdatedBy</td><td>Auto on save</td></tr>
+        </tbody>
+      </table>
+      <p>Additional participant-level fields (cultural interests, life skills checkboxes, safety planning) stored as multi-choice columns on the Participants list.</p>
+
+      <h3>5.4 Meetings list</h3>
+      <p><strong>Purpose:</strong> Append-only contact log — one row per meeting.</p>
+      <table>
+        <thead>
+          <tr><th>Column</th><th>Input</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Participant, MeetingDate, Worker</td><td class="human">Worker selects / enters</td></tr>
+          <tr><td>MeetingType</td><td class="human">Intake · Follow-up · Check-in · Closure</td></tr>
+          <tr><td>SummaryNotes, NextSteps</td><td class="human">Worker narrative</td></tr>
+          <tr><td>DomainsUpdated</td><td class="human">Multi-select</td></tr>
+          <tr><td>SuicideCheckCompleted</td><td class="human">Yes/No</td></tr>
+          <tr><td>NextAppointment</td><td class="human">Date</td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.5 ReportBacks list</h3>
+      <p><strong>Purpose:</strong> One row per report generated; stores narrative and PDF link.</p>
+      <table>
+        <thead>
+          <tr><th>Section</th><th>Input type</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Header fields (participant, referrer, dates)</td><td class="system">Pre-filled from participant record</td></tr>
+          <tr><td>Program engagement stats</td><td class="system">Calculated from meetings list</td></tr>
+          <tr><td>Services addressed checklist</td><td class="system">Derived from domain assessments</td></tr>
+          <tr><td>Progress summary, Recommendations, Safety</td><td class="human">Worker writes / edits narrative</td></tr>
+          <tr><td>ExportedPDFUrl</td><td class="auto">Saved to participant folder on export</td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.6 StaffDirectory list</h3>
+      <p>Simple lookup table: Name · Email · Role (Admin / Worker / Supervisor) · Active (Yes/No). Powers assignment dropdowns.</p>
+    </section>
+
+    <!-- 5. FILES -->
+    <section id="full-files">
+      <h2>Document Storage — Signed PDFs</h2>
+      <p>Signed referral forms and consent documents are stored in SharePoint, not embedded in list fields. Each participant gets a dedicated folder.</p>
+
+      <table>
+        <thead>
+          <tr><th>Document</th><th>Uploaded by</th><th>When</th><th>Where in app</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Signed referral form (PDF)</td>
+            <td>Admin Assistant</td>
+            <td>After verifying email referral</td>
+            <td>Power App → Referral detail → <strong>Upload signed referral</strong></td>
+          </tr>
+          <tr>
+            <td>Intake consent (PDF)</td>
+            <td>Support Worker</td>
+            <td>At intake meeting</td>
+            <td>Power App → Participant → <strong>Upload consent</strong></td>
+          </tr>
+          <tr>
+            <td>Report back (PDF export)</td>
+            <td>Support Worker</td>
+            <td>When sending to referrer</td>
+            <td>Power App → Report Back → <strong>Export PDF</strong> (auto-saves to folder)</td>
+          </tr>
+          <tr>
+            <td>Original email attachment</td>
+            <td>—</td>
+            <td>On email arrival</td>
+            <td class="auto">Power Automate saves to folder automatically</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="path-block">ParticipantDocuments/ORC-2026-0042/
+  ├── original-email-attachment.docx    ← automated
+  ├── signed-referral.pdf               ← admin upload
+  ├── intake-consent.pdf                ← worker upload
+  └── report-back-2026-06-23.pdf        ← worker export</div>
+    </section>
+
+    <!-- 6. AUTOMATE -->
+    <section id="full-automate">
+      <h2>Power Automate — Automation Flows</h2>
+      <p>Four cloud flows run without staff intervention. Built in Power Automate, owned by NCSA IT or project service account.</p>
+
+      <h3>Flow 1: New referral email</h3>
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Type</th><th>Detail</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Trigger</td><td class="auto">Automated</td><td>New email arrives in <code>OtipaymsowinReintegration@ncsa.ca</code></td></tr>
+          <tr><td>Generate Referral ID</td><td class="system">System</td><td>ORC-YYYY-#### (increment from list)</td></tr>
+          <tr><td>Create SharePoint folder</td><td class="auto">Automated</td><td><code>ParticipantDocuments/{ReferralID}/</code></td></tr>
+          <tr><td>Save attachments</td><td class="auto">Automated</td><td>Into participant folder</td></tr>
+          <tr><td>Create Referrals list item</td><td class="auto">Automated</td><td>Status = <strong>New</strong>, DateReceived = today, links to folder</td></tr>
+          <tr><td>Notify Admin Assistant</td><td class="auto">Automated</td><td>Email + optional Teams message: "New referral — open app to process"</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Flow 2: Referral assigned</h3>
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Type</th><th>Detail</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Trigger</td><td class="auto">Automated</td><td>Referrals list: Status changed to <strong>Assigned</strong></td></tr>
+          <tr><td>Create Participants row</td><td class="system">System</td><td>Copy all referral fields — no duplicate typing</td></tr>
+          <tr><td>Create 8 DomainAssessment rows</td><td class="system">System</td><td>Empty templates, one per domain</td></tr>
+          <tr><td>Notify assigned worker</td><td class="auto">Automated</td><td>Email: "New assignment — {Name} — open app"</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Flow 3: Meeting saved</h3>
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Type</th><th>Detail</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Trigger</td><td class="auto">Automated</td><td>New item in Meetings list</td></tr>
+          <tr><td>Update LastContactDate</td><td class="system">System</td><td>On linked Participant record</td></tr>
+          <tr><td>Update NextAppointment</td><td class="system">System</td><td>From meeting row</td></tr>
+          <tr><td>If MeetingType = Intake</td><td class="system">System</td><td>Set Participant status → <strong>Active</strong>, set EnrollmentDate</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Flow 4: Report back exported</h3>
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Type</th><th>Detail</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Trigger</td><td class="human">Worker clicks Export PDF</td><td>Power App button</td></tr>
+          <tr><td>Generate branded PDF</td><td class="system">System</td><td>From Report Back screen + Word template or HTML template</td></tr>
+          <tr><td>Save to participant folder</td><td class="auto">Automated</td><td><code>report-back-{date}.pdf</code></td></tr>
+          <tr><td>Update ReportBacks list</td><td class="system">System</td><td>Store PDF URL, mark ReportBackSent date</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 7. POWER APP -->
+    <section id="full-powerapp">
+      <h2>Power App — Staff Interface</h2>
+      <p>The Power App is named <strong>"Otipaymsowin Centre"</strong>. It is the sole editing interface — all screens read from and write to the same SharePoint records, so changes propagate everywhere (Section 3). Published to the M365 app launcher; can be pinned in Outlook, Teams, or as a browser bookmark.</p>
+
+      <div class="callout">
+        <strong>How staff launch the app:</strong> Go to <code>https://m365.cloud.microsoft/apps</code> → search "Otipaymsowin Centre" → open. Or use the direct link provided at handoff. Optional: pin as a tab in the Otipaymsowin Teams channel.
+      </div>
+
+      <h3>App screens</h3>
+      <table>
+        <thead>
+          <tr><th>Screen</th><th>Visible to</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Home (Dashboard)</strong></td><td>All roles</td><td>Counts, status cards, navigation — mirrors HTML demo</td></tr>
+          <tr><td><strong>Referral Queue</strong></td><td>All (Admin edits; Workers view)</td><td>Filterable list of referrals by status</td></tr>
+          <tr><td><strong>Referral Detail / Edit</strong></td><td>Admin</td><td>Full referral form entry, upload signed PDF, assign worker</td></tr>
+          <tr><td><strong>My Assignments</strong></td><td>Workers</td><td>Referrals assigned to logged-in worker</td></tr>
+          <tr><td><strong>Participant Profile</strong></td><td>Workers, Supervisor</td><td>Summary + links to intake, meetings, report back</td></tr>
+          <tr><td><strong>Intake Form</strong></td><td>Workers</td><td>Multi-step: incarceration history → 8 domains (one per step) → cultural / life skills</td></tr>
+          <tr><td><strong>Meeting Log</strong></td><td>Workers</td><td>Add / view meeting entries</td></tr>
+          <tr><td><strong>Report Back</strong></td><td>Workers</td><td>Pre-filled summary, edit narratives, export PDF</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Role-based home screen</h3>
+      <p>On launch, the app detects the user's M365 group membership and shows relevant actions:</p>
+      <ul>
+        <li><strong>Admin Assistant</strong> → "3 new referrals to process" with button to Referral Queue filtered to New</li>
+        <li><strong>Support Worker</strong> → "My assignments" + "1 report back pending"</li>
+        <li><strong>Supervisor</strong> → Full dashboard with all counts; read-only access to all records</li>
+      </ul>
+    </section>
+
+    <!-- 8. WORKFLOWS -->
+    <section id="full-workflows">
+      <h2>Staff Workflows — Where to Go &amp; What to Do</h2>
+      <p>Step-by-step for each role. Legend: <span class="legend-auto" style="font-size:.75rem;padding:.15rem .4rem">Auto</span> = system handles it · <span class="legend-human" style="font-size:.75rem;padding:.15rem .4rem">You</span> = human input required.</p>
+
+      <!-- ADMIN: NEW REFERRAL -->
+      <div class="step-card">
+        <div class="step-card-header">Admin Assistant — Process a new email referral</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Outlook (read email) → Power App <strong>Otipaymsowin Centre</strong> → Home → "New referrals"</dd>
+            <dt>Automated</dt>
+            <dd>Email attachment saved to SharePoint · Referral row created with Status <em>New</em> · You receive notification</dd>
+            <dt>You enter</dt>
+            <dd>Open referral → verify/complete all fields from paper/email form · Upload <strong>signed-referral.pdf</strong> · Confirm disclosure &amp; signature attestation · Add admin notes if needed</dd>
+            <dt>You decide</dt>
+            <dd>Assign Support Worker from dropdown · Set status to <strong>Assigned</strong></dd>
+            <dt>Then</dt>
+            <dd><span class="legend-auto" style="font-size:.75rem;padding:.15rem .4rem">Auto</span> Participant record created · Worker notified · You are done (~5 min)</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- ADMIN: MANUAL REFERRAL -->
+      <div class="step-card">
+        <div class="step-card-header">Admin Assistant — Add referral manually (walk-in, fax, no email)</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Power App → Home → <strong>Add referral manually</strong></dd>
+            <dt>You enter</dt>
+            <dd>Same referral form fields · Upload signed PDF · Assign worker when ready</dd>
+            <dt>Automated</dt>
+            <dd>Referral ID generated · SharePoint folder created on save</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- WORKER: SCHEDULE INTAKE -->
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Review assignment &amp; schedule intake</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Power App → <strong>My Assignments</strong> (or notification link)</dd>
+            <dt>You review</dt>
+            <dd>Referral summary: release status, WEB date, priority services, release conditions, referrer contact</dd>
+            <dt>You enter</dt>
+            <dd>Intake appointment date · Set status to <strong>Intake Scheduled</strong></dd>
+            <dt>You do NOT re-enter</dt>
+            <dd>Participant name, demographics, referrer info — already copied from referral</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- WORKER: INTAKE MEETING -->
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Conduct intake meeting</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Power App → Participant Profile → <strong>Intake Form</strong> (use tablet/laptop in meeting)</dd>
+            <dt>You enter</dt>
+            <dd>Activities while incarcerated · For each of 8 domains: priority level, what tried, what worked, barriers, resource connected · Cultural &amp; life skills interests · Safety planning · Suicide check (Mental Health)</dd>
+            <dt>Then</dt>
+            <dd>Power App → <strong>Meeting Log</strong> → Add entry, type = Intake, summary notes, next appointment</dd>
+            <dt>Automated</dt>
+            <dd>Status → <strong>Active</strong> · Enrollment date set · Last contact updated</dd>
+            <dt>Also</dt>
+            <dd>Upload <strong>intake-consent.pdf</strong> from Participant Profile if signed on paper</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- WORKER: FOLLOW-UP -->
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Follow-up meeting (ongoing participant)</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Power App → Participant Profile → update changed domains in <strong>Intake Form</strong> → <strong>Meeting Log</strong></dd>
+            <dt>You enter</dt>
+            <dd>Only domains that changed · Meeting notes · Next steps · Next appointment date</dd>
+            <dt>Automated</dt>
+            <dd>Last contact date updated · Dashboard counts refresh</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- WORKER: REPORT BACK -->
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Create Report Back for referrer</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Power App → Participant Profile → <strong>Create Report Back</strong> (or Home → "Report backs pending")</dd>
+            <dt>Pre-filled for you</dt>
+            <dd>Participant name, referrer, enrollment date, contact count, services checklist, current priorities from domain data</dd>
+            <dt>You write</dt>
+            <dd>Progress summary · Barriers · Safety note · Recommendations · Follow-up details</dd>
+            <dt>You click</dt>
+            <dd><strong>Export PDF</strong> — branded NCSA / Otipaymsowin layout</dd>
+            <dt>Automated</dt>
+            <dd>PDF saved to participant SharePoint folder · ReportBackSent date recorded</dd>
+            <dt>You send</dt>
+            <dd>Email PDF to referrer (from Outlook, using referrer email on file) — this step stays manual so you control timing and message</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- WORKER: CLOSE CASE -->
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Close participant record</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Power App → Participant Profile → <strong>Close record</strong></dd>
+            <dt>You enter</dt>
+            <dd>Closure reason (Completed · Transferred · Lost contact · Withdrawn · Ineligible) · Closure meeting log entry</dd>
+            <dt>Automated</dt>
+            <dd>Status → <strong>Closed</strong> on Referral and Participant</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- SUPERVISOR -->
+      <div class="step-card">
+        <div class="step-card-header">Supervisor (Madeleine) — Oversight</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Power App → Home dashboard (all counts) · Or SharePoint site for list views / exports</dd>
+            <dt>You do</dt>
+            <dd>Review status of all referrals and participants · Access sensitive fields · Audit document folders · No daily data entry expected</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. ROLES -->
+    <section id="full-roles">
+      <h2>Role Permissions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Admin Assistant</th>
+            <th>Support Worker</th>
+            <th>Supervisor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>View dashboard</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Create / edit referrals</td><td><strong>Yes</strong></td><td>View only</td><td>View</td></tr>
+          <tr><td>Assign worker</td><td><strong>Yes</strong></td><td>Self-assign optional*</td><td>Yes</td></tr>
+          <tr><td>View SIN / health # fields</td><td><strong>Yes</strong></td><td>No</td><td>Yes</td></tr>
+          <tr><td>Upload signed referral PDF</td><td><strong>Yes</strong></td><td>No</td><td>Yes</td></tr>
+          <tr><td>Edit participant / intake</td><td>No</td><td><strong>Yes</strong> (own cases)</td><td>View all</td></tr>
+          <tr><td>Meeting log</td><td>No</td><td><strong>Yes</strong></td><td>View all</td></tr>
+          <tr><td>Report back create / export</td><td>No</td><td><strong>Yes</strong></td><td>View all</td></tr>
+          <tr><td>SharePoint site direct access</td><td>No</td><td>No</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:.85rem;color:var(--muted)">*Self-assign: configurable — recommend Admin-only assignment initially.</p>
+      <p>Referring agencies (Parole / Probation / Community programs) <strong>never</strong> access the system. They receive Report Back PDFs by email only.</p>
+    </section>
+
+    <!-- 10. INPUTS -->
+    <section id="full-schedule">
+      <h2>Schedule, Inputs &amp; Success Criteria</h2>
+
+      <h3>Inputs needed from NCSA</h3>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>From whom</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Microsoft 365 confirmed (Outlook + SharePoint)</td><td>IT / Madeleine</td><td>Confirmed</td></tr>
+          <tr><td>Signed PDFs stored alongside records</td><td>Madeleine</td><td>Confirmed</td></tr>
+          <tr><td>NCSA branding on exports</td><td>Madeleine</td><td>Confirmed — logo file still needed</td></tr>
+          <tr><td>SharePoint site created + my access</td><td>NCSA IT</td><td>Pending</td></tr>
+          <tr><td>Power Apps + Power Automate licenses confirmed</td><td>IT / Madeleine</td><td>Pending — required for Option A</td></tr>
+          <tr><td>Power Automate mailbox connection approved</td><td>NCSA IT</td><td>Pending</td></tr>
+          <tr><td>Staff names for StaffDirectory list</td><td>Madeleine</td><td>Pending</td></tr>
+          <tr><td>M365 group membership (who is Admin / Worker / Supervisor)</td><td>Madeleine</td><td>Pending</td></tr>
+          <tr><td>NCSA logo file (PNG, high-res)</td><td>Communications / IT</td><td>Pending</td></tr>
+          <tr><td>Your approval of this plan</td><td>Madeleine</td><td>Pending</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Implementation schedule</h3>
+      <table>
+        <thead>
+          <tr><th>Phase</th><th>Dates</th><th>Deliverables</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Phase 1 — Planning</strong></td>
+            <td>By June 24, 2026</td>
+            <td>This plan · HTML demo · Approval from Madeleine</td>
+          </tr>
+          <tr>
+            <td><strong>Phase 2 — Development</strong></td>
+            <td>June 25 – June 30</td>
+            <td>SharePoint site + lists · 4 Power Automate flows · Power App (8 screens) · Walkthrough with Madeleine</td>
+          </tr>
+          <tr>
+            <td><strong>Phase 3 — Revision</strong></td>
+            <td>July 1 – July 3</td>
+            <td>Feedback incorporated · Branding finalized · 1-page staff guide · Handoff to NCSA IT</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Phase 2 build order</h3>
+      <ol>
+        <li>SharePoint site + lists + document library (Day 1)</li>
+        <li>Flow 1 — email intake (Day 2)</li>
+        <li>Power App — Dashboard + Referral Queue + Referral Edit (Days 2–3)</li>
+        <li>Flows 2–3 + Participant / Intake / Meeting screens (Days 3–4)</li>
+        <li>Report Back screen + Flow 4 PDF export (Day 5)</li>
+        <li>Permissions, branding, testing (Day 6)</li>
+      </ol>
+
+      <h3>Success criteria (Option A)</h3>
+      <ul class="checklist">
+        <li>Admin Assistant processes a new email referral in under 5 minutes (open app → verify → upload PDF → assign)</li>
+        <li>Support Worker finds assigned referrals and schedules intake without training manual</li>
+        <li>Intake data entered once persists and is updatable at each follow-up meeting</li>
+        <li>Editing a field in one screen updates all linked views — no duplicate data entry</li>
+        <li>Report Back generated and exported to PDF in under 10 minutes, always reflecting latest data</li>
+        <li>Signed PDFs stored in participant SharePoint folder, linked from app</li>
+        <li>Sensitive fields (SIN, health care #) hidden from Support Workers</li>
+        <li>You approve layout and workflow</li>
+      </ul>
+
+      <h3>Reference materials</h3>
+      <table>
+        <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>Otipaymsowin-Data-System-DEMO.html</code></td><td>UI mock — reference for Power App screens</td></tr>
+          <tr><td><code>2026-05-29 Final Referral Form.docx</code></td><td>Referral / Centre Intake Form fields</td></tr>
+          <tr><td><code>2026-06-01 New Intake Form.docx</code></td><td>New Intake Form fields</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div><!-- .body-inner -->
+  </div><!-- #option-full -->
+
+  <!-- ═══════════ OPTION B — AUTOMATE ONLY ═══════════ -->
+  <div id="option-automate" class="option-panel">
+  <div class="body body-inner">
+
+    <section id="auto-summary">
+      <h2>Option B — Automate + SharePoint Overview</h2>
+      <p><span class="option-badge badge-mid">Power Automate + SharePoint Lists (no Power Apps)</span></p>
+      <p>Same data model and automation as Option A, but your staff work directly in a branded <strong>SharePoint site</strong> instead of a Power App. I recommend this when you have Power Automate but not Power Apps licenses.</p>
+
+      <h3>Where everything lives</h3>
+      <div class="sys-diagram">
+        <div class="sys-layer">
+          <div class="sys-layer-label">Staff entry point</div>
+          <div class="sys-box sys-box-primary">
+            <strong>SharePoint Site Home Page</strong>
+            <small><code>…/sites/otipaymsowin</code><br>Bookmark this page · links to filtered list views by role</small>
+          </div>
+        </div>
+        <div class="sys-flow-arrow">↓ &nbsp; edit lists &amp; upload documents &nbsp; ↓</div>
+        <div class="sys-layer">
+          <div class="sys-grid-3">
+            <div class="sys-box"><strong>Outlook</strong><small>Shared mailbox — referrals arrive here</small></div>
+            <div class="sys-box"><strong>Power Automate</strong><small>Same 4 flows as Option A</small></div>
+            <div class="sys-box sys-box-storage"><strong>SharePoint Lists + ParticipantDocuments</strong><small>Same 6 lists as Option A</small></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Staff interface (instead of Power App)</h3>
+      <table>
+        <thead><tr><th>Task</th><th>Where staff go</th></tr></thead>
+        <tbody>
+          <tr><td>Dashboard counts</td><td>SharePoint home — embedded list web parts filtered by status</td></tr>
+          <tr><td>Referral Queue</td><td>Referrals list → "New referrals" view → click item → Edit form</td></tr>
+          <tr><td>Referral / Centre Intake Form</td><td>Referrals list edit form (all 48 fields) · upload signed PDF to participant folder</td></tr>
+          <tr><td>New Intake Form</td><td>DomainAssessments list — filter by participant · edit each domain row · Participants list for cultural/life skills fields</td></tr>
+          <tr><td>Meeting Log</td><td>Meetings list → New item</td></tr>
+          <tr><td>Report Back</td><td>ReportBacks list → New item (pre-filled by flow) · Export via Word template flow</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Trade-off:</strong> Intake is split across list forms rather than one guided multi-step app. Functional and editable, but less intuitive than Option A — especially on tablet during meetings.
+      </div>
+    </section>
+
+    <section id="auto-setup">
+      <h2>Setup Requirements (Option B)</h2>
+      <ul class="checklist">
+        <li>SharePoint site + same 6 lists as Option A</li>
+        <li>Power Automate license + mailbox connection (same 4 flows)</li>
+        <li><strong>No Power Apps license required</strong></li>
+        <li>Custom SharePoint home page with navigation links and filtered views</li>
+        <li>JSON column formatting on lists for status colours</li>
+        <li>Power Automate flow to pre-fill Report Back rows from participant data</li>
+        <li>Word template + flow for Report Back PDF export</li>
+      </ul>
+    </section>
+
+    <section id="auto-workflows">
+      <h2>Staff Workflows (Option B)</h2>
+      <div class="step-card">
+        <div class="step-card-header">Admin — Process email referral</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>SharePoint home → <strong>Referrals</strong> → open new item (created by flow) → Edit</dd>
+            <dt>Automated</dt>
+            <dd>Same as Option A — attachment saved, row created, notification sent</dd>
+            <dt>You enter</dt>
+            <dd>Complete referral form fields · Upload signed-referral.pdf to participant folder · Set status to Assigned</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Intake meeting</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>SharePoint → <strong>Participants</strong> → open participant → note linked Domain Assessments → edit each domain · Add Meetings list entry</dd>
+            <dt>You enter</dt>
+            <dd>New Intake Form fields across Domain Assessments list · Upload intake-consent.pdf to folder</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="auto-schedule">
+      <h2>Schedule &amp; Success Criteria (Option B)</h2>
+      <p><strong>Phase 2 deliverables:</strong> SharePoint site + lists + home page · 4 Power Automate flows · Custom list views · Report Back Word template · Staff guide.</p>
+      <ul class="checklist">
+        <li>Same success criteria as Option A, except your staff use SharePoint instead of a Power App</li>
+        <li>You confirm Power Automate is available; Power Apps not required</li>
+      </ul>
+    </section>
+
+  </div>
+  </div>
+
+  <!-- ═══════════ OPTION C — EXCEL + AUTOMATE ═══════════ -->
+  <div id="option-excel-auto" class="option-panel">
+  <div class="body body-inner">
+
+    <section id="excelauto-summary">
+      <h2>Option C — Excel + Power Automate Overview</h2>
+      <p><span class="option-badge badge-excel-auto">Power Automate + Excel on SharePoint</span></p>
+      <p>I would keep a <strong>spreadsheet-style workbook</strong> only if your staff strongly prefer Excel over SharePoint list forms. Power Automate handles email filing and notifications; the workbook is the database — not my preferred architecture. No Power Apps license required.</p>
+
+      <h3>Where everything lives</h3>
+      <div class="sys-diagram">
+        <div class="sys-layer">
+          <div class="sys-layer-label">Staff entry point</div>
+          <div class="sys-box sys-box-primary">
+            <strong>Excel: Otipaymsowin-Data-System.xlsx</strong>
+            <small>On SharePoint · same tabs as the HTML demo</small>
+          </div>
+        </div>
+        <div class="sys-flow-arrow">↓ &nbsp; staff edit workbook &nbsp; ↓</div>
+        <div class="sys-layer">
+          <div class="sys-grid-3">
+            <div class="sys-box"><strong>Outlook</strong><small>Shared mailbox</small></div>
+            <div class="sys-box"><strong>Power Automate</strong><small>Email → save attachment · notify admin · create folder</small></div>
+            <div class="sys-box sys-box-storage"><strong>SharePoint</strong><small>Workbook + ParticipantDocuments folders</small></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>What Automate can and cannot do with Excel</h3>
+      <table>
+        <thead><tr><th>Automated</th><th>Manual (staff in Excel)</th></tr></thead>
+        <tbody>
+          <tr><td>Save email attachment to participant folder</td><td>Add new row to Referral Queue tab</td></tr>
+          <tr><td>Create SharePoint folder on new referral</td><td>Enter all referral / intake form fields</td></tr>
+          <tr><td>Email notification to Admin or Worker</td><td>Assign worker, update status columns</td></tr>
+          <tr><td>Optional: append row via Excel Online connector (fragile at scale)</td><td>Report Back print-to-PDF</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Why this is separate from Option B:</strong> Option B uses SharePoint Lists as the database (better for automation and permissions). Option C keeps Excel as the database — familiar to spreadsheet users, but co-editing and automated row creation are harder. I include this only if you explicitly want Excel; otherwise prefer Option B.
+      </div>
+    </section>
+
+    <section id="excelauto-workflows">
+      <h2>Staff Workflows (Option C)</h2>
+      <div class="step-card">
+        <div class="step-card-header">Admin — Email referral</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Automated</dt>
+            <dd>Attachment saved to new or existing participant folder · Admin notified by email</dd>
+            <dt>Where to go</dt>
+            <dd>SharePoint → open Excel workbook → Referral Queue → add row with Referral ID matching folder name</dd>
+            <dt>You enter</dt>
+            <dd>Referral / Centre Intake Form fields · Upload signed-referral.pdf to folder</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Intake</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Excel → Intake Record tab (New Intake Form fields) · Meeting Log tab</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="excelauto-schedule">
+      <h2>Schedule &amp; Success Criteria (Option C)</h2>
+      <p><strong>Deliverables:</strong> Production Excel workbook · 2–3 Power Automate flows (email file, notify, folder create) · SharePoint folders · Staff guide.</p>
+      <ul class="checklist">
+        <li>Automation reduces filing time; data entry remains in Excel</li>
+        <li>Both forms editable in workbook; PDFs in participant folders</li>
+        <li>Upgrade path to Option B or A by migrating workbook data to SharePoint Lists</li>
+      </ul>
+    </section>
+
+  </div>
+  </div>
+
+  <!-- ═══════════ OPTION D — BASIC M365 (was C) ═══════════ -->
+  <div id="option-basic" class="option-panel">
+  <div class="body body-inner">
+
+    <section id="basic-summary">
+      <h2>Option D — Basic M365 Overview</h2>
+      <p><span class="option-badge badge-basic">SharePoint + Excel (spreadsheet-first fallback)</span></p>
+      <p>I would use an Excel workbook hosted on SharePoint as the Data System only when premium licenses are unavailable <em>and</em> staff prefer spreadsheets over SharePoint list forms. Participant PDF folders sit alongside on SharePoint. No Power Apps or Power Automate.</p>
+
+      <h3>Where everything lives</h3>
+      <div class="sys-diagram">
+        <div class="sys-layer">
+          <div class="sys-layer-label">Staff entry point</div>
+          <div class="sys-box sys-box-primary">
+            <strong>Excel: Otipaymsowin-Data-System.xlsx</strong>
+            <small>On SharePoint · open in Excel desktop or Excel Online<br>Same tab structure as the HTML demo</small>
+          </div>
+        </div>
+        <div class="sys-flow-arrow">↓ &nbsp; co-edit workbook + upload PDFs &nbsp; ↓</div>
+        <div class="sys-layer">
+          <div class="sys-grid-2">
+            <div class="sys-box sys-box-storage">
+              <strong>SharePoint folder</strong>
+              <small><code>ParticipantDocuments/{ID}/</code><br>Signed PDFs for both forms · report backs</small>
+            </div>
+            <div class="sys-box">
+              <strong>Outlook</strong>
+              <small>Admin monitors mailbox manually<br>No automated flows</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Workbook tabs (same as demo)</h3>
+      <table>
+        <thead><tr><th>Tab</th><th>Form / purpose</th><th>Who edits</th></tr></thead>
+        <tbody>
+          <tr><td>Dashboard</td><td>Status counts</td><td>Read-only (formulas)</td></tr>
+          <tr><td>Referral Queue</td><td>Referral / Centre Intake Form</td><td>Admin</td></tr>
+          <tr><td>Participants</td><td>Master registry</td><td>Auto-linked · Worker updates status fields</td></tr>
+          <tr><td>Intake Record</td><td>New Intake Form (8 domains)</td><td>Support Worker</td></tr>
+          <tr><td>Meeting Log</td><td>Contact history</td><td>Support Worker</td></tr>
+          <tr><td>Report Back</td><td>Referrer summary</td><td>Support Worker · Print to PDF</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Trade-offs:</strong> No email automation (admin creates rows manually) · Excel Online co-editing can conflict if two people edit the same row · Less role-based field hiding · Fastest to build, lowest license cost.
+      </div>
+    </section>
+
+    <section id="basic-setup">
+      <h2>Setup Requirements (Option D)</h2>
+      <ul class="checklist">
+        <li>SharePoint site with <code>ParticipantDocuments</code> library</li>
+        <li>Excel workbook built from demo (<code>Otipaymsowin-Data-System-DEMO.xlsx</code> as starting point)</li>
+        <li>Data validation dropdowns, status colours, sheet protection on sensitive columns</li>
+        <li>VLOOKUP / participant ID links between tabs (edit once within workbook)</li>
+        <li><strong>No Power Apps or Power Automate licenses</strong></li>
+        <li>Manual procedure doc for admin: email → new row → create folder → upload PDF</li>
+      </ul>
+    </section>
+
+    <section id="basic-workflows">
+      <h2>Staff Workflows (Option D)</h2>
+      <div class="step-card">
+        <div class="step-card-header">Admin — Process email referral (manual)</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Outlook (read email) → SharePoint → open <strong>Excel workbook</strong> → Referral Queue tab → add row</dd>
+            <dt>You do manually</dt>
+            <dd>Create participant folder · Save email attachment · Enter referral form fields · Upload signed-referral.pdf · Assign worker</dd>
+            <dt>No automation</dt>
+            <dd>Admin creates folder and row; no notification flows</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Intake &amp; ongoing</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Excel workbook → find participant on <strong>Participants</strong> tab → edit <strong>Intake Record</strong> tab → add <strong>Meeting Log</strong> row</dd>
+            <dt>Edit once</dt>
+            <dd>Linked by Participant ID across tabs — change phone on Participants, it can feed Report Back via formulas</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-card-header">Support Worker — Report Back</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>Where to go</dt>
+            <dd>Report Back tab → review pre-filled fields → write narrative → <strong>File → Print → Save as PDF</strong> → save to participant folder</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="basic-schedule">
+      <h2>Schedule &amp; Success Criteria (Option D)</h2>
+      <p><strong>Phase 2 deliverables:</strong> Production Excel workbook on SharePoint · Folder structure · Validation &amp; linking · Staff guide with manual email procedure.</p>
+      <ul class="checklist">
+        <li>Both forms editable in workbook tabs; signed PDFs in SharePoint folders</li>
+        <li>Admin processes referral in under 10 minutes (manual steps)</li>
+        <li>Report Back via print-to-PDF in under 15 minutes</li>
+        <li>Upgrade path: migrate to Option B or A later without re-entering data (lists can import from Excel)</li>
+      </ul>
+    </section>
+
+  </div>
+  </div>
+
+  <!-- ═══════════ OPTION E — CUSTOM WEB APP ═══════════ -->
+  <div id="option-webapp" class="option-panel">
+  <div class="body body-inner">
+
+    <section id="webapp-summary">
+      <h2>Option E — Custom Web App Overview</h2>
+      <p><span class="option-badge badge-web">Web app + SharePoint Lists (+ optional Power Automate)</span></p>
+      <p>I would evolve the <strong>HTML demo</strong> into a production web application that reads and writes SharePoint Lists via Microsoft Graph API. Your staff sign in with NCSA Azure AD accounts.</p>
+
+      <h3>Where everything lives</h3>
+      <div class="sys-diagram">
+        <div class="sys-layer">
+          <div class="sys-layer-label">Staff entry point</div>
+          <div class="sys-box sys-box-primary">
+            <strong>Web App — "Otipaymsowin Centre"</strong>
+            <small>Hosted on Azure Static Web Apps, SharePoint embed, or NCSA-approved host<br>Same tab layout as <code>Otipaymsowin-Data-System-DEMO.html</code></small>
+          </div>
+        </div>
+        <div class="sys-flow-arrow">↓ &nbsp; Graph API read/write &nbsp; ↓</div>
+        <div class="sys-layer">
+          <div class="sys-grid-3">
+            <div class="sys-box"><strong>Azure AD</strong><small>NCSA login · same accounts as M365</small></div>
+            <div class="sys-box"><strong>Power Automate</strong><small>Optional — same 4 flows as Option A</small></div>
+            <div class="sys-box sys-box-storage"><strong>SharePoint Lists + PDF folders</strong><small>Same data model as Option A</small></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Compared to Option A (Power App)</h3>
+      <table>
+        <thead><tr><th></th><th>Option A — Power App</th><th>Option E — Web App</th></tr></thead>
+        <tbody>
+          <tr><td><strong>UI</strong></td><td>Power Apps canvas</td><td>Custom HTML/JS — pixel-match to demo</td></tr>
+          <tr><td><strong>Power Apps license</strong></td><td>Required</td><td>Not required</td></tr>
+          <tr><td><strong>Who maintains</strong></td><td>NCSA IT in Power Platform</td><td>Me — code lives in this repo</td></tr>
+          <tr><td><strong>Timeline risk</strong></td><td>Lower for July 3</td><td>Higher — auth, hosting, Graph API wiring</td></tr>
+          <tr><td><strong>Best when</strong></td><td>Power Apps licensed</td><td>No Power Apps · you want exact demo UX · I stay involved after handoff</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Note:</strong> Functionally similar to Option A once built — same SharePoint backend, same edit-once model. The difference is build tooling and who owns updates after handoff.
+      </div>
+    </section>
+
+    <section id="webapp-setup">
+      <h2>Setup Requirements (Option E)</h2>
+      <ul class="checklist">
+        <li>SharePoint site + same 6 lists as Option A</li>
+        <li>Azure AD app registration for Graph API (NCSA IT)</li>
+        <li>Hosting approved by NCSA IT (Azure, SharePoint embed, or internal)</li>
+        <li>Web app codebase (this repo) — matching the HTML demo</li>
+        <li>Optional: Power Automate flows identical to Option A</li>
+        <li>No Power Apps license</li>
+      </ul>
+    </section>
+
+    <section id="webapp-schedule">
+      <h2>Schedule &amp; Success Criteria (Option E)</h2>
+      <p><strong>Deliverables:</strong> Hosted web app · SharePoint integration · Role-based views · PDF export · Staff guide.</p>
+      <ul class="checklist">
+        <li>Same functional success criteria as Option A</li>
+        <li>UI matches approved HTML demo</li>
+        <li>Documented handoff for ongoing code maintenance</li>
+        <li>May extend past July 3 if auth/hosting approval is slow</li>
+      </ul>
+    </section>
+
+  </div>
+  </div>
+
+  <!-- ═══════════ OPTION F — SCRIPTS + LOCAL UI ═══════════ -->
+  <div id="option-script-light" class="option-panel">
+  <div class="body body-inner">
+
+    <section id="script-light-summary">
+      <h2>Option F — Scripts + Local UI (Light Manual Input)</h2>
+      <p><span class="option-badge badge-script">Python toolkit · light manual input</span></p>
+      <p>I extend the HTML demo into a small local application backed by Python scripts. Your staff get the same tabbed UI as the demo; I handle IDs, folder creation, form linking, and PDF export. No Power Apps or Power Automate licenses needed.</p>
+
+      <h3>Where everything lives</h3>
+      <div class="sys-diagram">
+        <div class="sys-layer">
+          <div class="sys-layer-label">Staff entry point</div>
+          <div class="sys-box sys-box-primary">
+            <strong>Browser UI — Otipaymsowin Centre</strong>
+            <small>Shortcut on desktop · I run a local Python server (<code>python -m otipaymsowin serve</code>)<br>Can live on one shared office PC or each worker's machine</small>
+          </div>
+        </div>
+        <div class="sys-flow-arrow">↓ &nbsp; read/write &nbsp; ↓</div>
+        <div class="sys-layer">
+          <div class="sys-grid-2">
+            <div class="sys-box sys-box-storage">
+              <strong>Data file (SQLite or JSON)</strong>
+              <small>One master record per participant · both forms · meeting log</small>
+            </div>
+            <div class="sys-box sys-box-storage">
+              <strong>SharePoint / network folder</strong>
+              <small><code>ParticipantDocuments/{ID}/</code> · signed PDFs · script sync</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Scripts I will deliver</h3>
+      <table>
+        <thead><tr><th>Script / feature</th><th>Runs when</th><th>Manual step remaining</th></tr></thead>
+        <tbody>
+          <tr><td><code>serve</code> — local web UI</td><td>Staff open shortcut daily</td><td>None — this is the main interface</td></tr>
+          <tr><td><code>import_referral</code></td><td>Admin clicks Import in UI or saves attachment path</td><td>Review email content before confirming</td></tr>
+          <tr><td><code>create_participant</code></td><td>Automatic on import or assign</td><td>Assign worker in UI</td></tr>
+          <tr><td><code>export_report_back</code></td><td>Worker clicks Export in UI</td><td>Write narrative sections · email PDF to referrer yourself</td></tr>
+          <tr><td><code>sync_sharepoint</code></td><td>Optional scheduled or on-demand</td><td>None if SharePoint sync folder configured</td></tr>
+        </tbody>
+      </table>
+
+      <h3>What your staff do vs. what I automate</h3>
+      <table>
+        <thead><tr><th>Automated by scripts</th><th>Your staff still do</th></tr></thead>
+        <tbody>
+          <tr><td>Referral ID generation · participant folder creation · linking both forms</td><td>Read referral email · verify fields · upload signed PDF</td></tr>
+          <tr><td>Dashboard counts · edit-once sync across tabs</td><td>Intake conversation · domain assessments · meeting notes</td></tr>
+          <tr><td>Report Back pre-fill · branded PDF export</td><td>Progress narrative · decide when to send to referrer</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="script-light-setup">
+      <h2>Setup (Option F)</h2>
+      <ul class="checklist">
+        <li>Python 3.10+ installed on at least one shared PC (I provide requirements.txt)</li>
+        <li>SharePoint sync folder or mapped drive for participant PDFs</li>
+        <li>Desktop shortcut for Admin and Support Workers</li>
+        <li>One-page guide: "Open Otipaymsowin" · "Import referral" · "Export report back"</li>
+        <li>No Power Apps · no Power Automate · no premium M365 licenses</li>
+      </ul>
+    </section>
+
+    <section id="script-light-schedule">
+      <h2>My deliverables &amp; timeline (Option F)</h2>
+      <p><strong>By July 3:</strong> Python package in this repo · local web UI (demo + read/write) · import + PDF scripts · staff guide.</p>
+      <ul class="checklist">
+        <li>Both forms editable in one UI; signed PDFs stored in participant folders</li>
+        <li>Admin processes referral in under 5 minutes after email arrives</li>
+        <li>You approve layout; I can upgrade to Option A later without re-entering data</li>
+      </ul>
+    </section>
+
+  </div>
+  </div>
+
+  <!-- ═══════════ OPTION G — SCRIPTS + SHAREPOINT ═══════════ -->
+  <div id="option-script-medium" class="option-panel">
+  <div class="body body-inner">
+
+    <section id="script-medium-summary">
+      <h2>Option G — Scripts + SharePoint (Medium Manual Input)</h2>
+      <p><span class="option-badge badge-script">SharePoint Lists + Python helpers · medium manual input</span></p>
+      <p>Same SharePoint Lists schema as Option B — not an Excel workbook. Your staff edit forms directly in SharePoint; I provide a menu of Python scripts they run at key moments (double-click or batch files). No Power Apps, no Power Automate, no Excel-as-database.</p>
+
+      <h3>Where everything lives</h3>
+      <div class="sys-diagram">
+        <div class="sys-layer">
+          <div class="sys-layer-label">Staff entry point</div>
+          <div class="sys-box sys-box-primary">
+            <strong>SharePoint site — Otipaymsowin Lists</strong>
+            <small>Referrals · Participants · Domain Assessments · Meetings · Report Backs<br>Same six lists as Options A and B</small>
+          </div>
+        </div>
+        <div class="sys-flow-arrow">↓ &nbsp; staff run scripts at steps below &nbsp; ↓</div>
+        <div class="sys-layer">
+          <div class="sys-box">
+            <strong>Script menu folder</strong>
+            <small><code>1-New-Participant.bat</code> · <code>2-Export-Report-Back.bat</code> · <code>3-Upload-PDFs.bat</code></small>
+          </div>
+        </div>
+      </div>
+
+      <h3>Scripts I will deliver</h3>
+      <table>
+        <thead><tr><th>Script</th><th>When Admin/Worker runs it</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><strong>New Participant</strong></td><td>After reading referral email</td><td>Creates ORC-ID · SharePoint folder · linked list rows · prompts for attachment path</td></tr>
+          <tr><td><strong>Export Report Back</strong></td><td>When referrer requests update</td><td>Reads participant from SharePoint Lists · generates branded PDF · saves to folder</td></tr>
+          <tr><td><strong>Upload PDFs</strong></td><td>After saving signed forms</td><td>Copies local PDFs into correct participant folder on SharePoint</td></tr>
+          <tr><td><strong>Backup Data</strong></td><td>Weekly (optional)</td><td>Exports list data to timestamped JSON/CSV backup</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Typical referral workflow</h3>
+      <div class="step-card">
+        <div class="step-card-header">Admin — new referral (medium manual)</div>
+        <div class="step-card-body">
+          <dl>
+            <dt>1. You do</dt><dd>Read email in Outlook · save attachment locally</dd>
+            <dt>2. Run script</dt><dd>Double-click <strong>New Participant</strong> · enter name from email · point to attachment</dd>
+            <dt>3. You do</dt><dd>Open SharePoint Referrals list · complete fields · upload signed-referral.pdf · assign worker</dd>
+            <dt>4. Worker</dt><dd>All intake and meeting data entered in SharePoint list forms</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="script-medium-schedule">
+      <h2>My deliverables &amp; timeline (Option G)</h2>
+      <p><strong>By July 3:</strong> SharePoint Lists (same schema as Option B) · 4 Python scripts with batch launchers · staff guide with "when to run which script".</p>
+      <ul class="checklist">
+        <li>Both forms as list columns/views; scripts reduce filing and PDF work</li>
+        <li>Admin processes referral in under 8 minutes</li>
+        <li>Lower build complexity than Option F; no Excel intermediary</li>
+      </ul>
+    </section>
+
+  </div>
+  </div>
+
+  <!-- ═══════════ OPTION H — SCRIPTS ASSIST ═══════════ -->
+  <div id="option-script-heavy" class="option-panel">
+  <div class="body body-inner">
+
+    <section id="script-heavy-summary">
+      <h2>Option H — Scripts Assist (Heavy Manual Input)</h2>
+      <p><span class="option-badge badge-script">SharePoint Lists · PDF + backup scripts only</span></p>
+      <p>The lightest script footprint. Your staff do almost everything manually in SharePoint Lists — same schema as Option B. I only provide scripts for the tasks that are tedious or error-prone: Report Back PDF generation and data backup. No Excel workbook.</p>
+
+      <h3>Where everything lives</h3>
+      <div class="sys-diagram">
+        <div class="sys-layer">
+          <div class="sys-box sys-box-primary">
+            <strong>SharePoint Lists + participant PDF folders</strong>
+            <small>Staff create list items, enter all fields, and upload documents by hand</small>
+          </div>
+        </div>
+      </div>
+
+      <h3>Scripts I will deliver (only two)</h3>
+      <table>
+        <thead><tr><th>Script</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Export Report Back</strong></td><td>Worker selects participant ID · script reads SharePoint list data · fills branded PDF · worker adds narrative before sending</td></tr>
+          <tr><td><strong>Backup Lists</strong></td><td>Weekly export of list data to timestamped backup folder</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Everything else is manual</h3>
+      <ul>
+        <li>Admin creates participant folder on SharePoint</li>
+        <li>Admin adds Referral list item and enters all referral form fields</li>
+        <li>Admin saves email attachment and signed PDF to folder</li>
+        <li>Worker enters all intake and meeting data in SharePoint list forms</li>
+        <li>Worker emails Report Back PDF to referrer</li>
+      </ul>
+
+      <div class="callout">
+        <strong>When I'd recommend this:</strong> You need a working system by July 3 with zero premium licenses and minimal build scope — and you do not want Excel as the database. I can add more scripts later (moving toward Option G or F) without re-architecting the lists.
+      </div>
+    </section>
+
+    <section id="script-heavy-schedule">
+      <h2>My deliverables &amp; timeline (Option H)</h2>
+      <p><strong>By July 3:</strong> SharePoint Lists (Option B schema) · 2 Python scripts · manual procedures doc · staff guide.</p>
+      <ul class="checklist">
+        <li>Fastest script-based deliverable without Excel</li>
+        <li>Report Back PDF still branded and consistent</li>
+        <li>Clear upgrade path to Option G or F if you want more automation later</li>
+      </ul>
+    </section>
+
+  </div>
+  </div>
+
+  <!-- ═══════════ NOT RECOMMENDED ═══════════ -->
+  <div id="option-notrec" class="option-panel">
+  <div class="body body-inner">
+
+    <section id="notrec-summary">
+      <h2>Approaches I Am Not Recommending</h2>
+      <p>I'm including these for completeness so you and IT can see what I considered and why I ruled them out.</p>
+
+      <h3>Excel + VBA macros</h3>
+      <p><span class="option-badge badge-norec">Not recommended</span></p>
+      <table>
+        <thead><tr><th>Issue</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr><td>IT policy</td><td>Many organizations block macros entirely</td></tr>
+          <tr><td>Excel Online</td><td>Macros do not run in browser — breaks co-editing workflow</td></tr>
+          <tr><td>Maintenance</td><td>Fragile; breaks when columns move or Excel updates</td></tr>
+          <tr><td>Security</td><td>Macro-enabled workbooks trigger trust warnings for staff</td></tr>
+        </tbody>
+      </table>
+      <p><strong>My alternative:</strong> Option G or H (Python scripts + SharePoint Lists) or Option F (local UI). Option D only if you specifically want Excel.</p>
+
+      <h3>Google Workspace</h3>
+      <p><span class="option-badge badge-norec">Ruled out</span></p>
+      <p>I noted this as a fallback if NCSA were not on Microsoft 365. You confirmed Outlook and SharePoint — all my viable options assume M365.</p>
+    </section>
+
+  </div>
+  </div>
+
+  </div><!-- #plan-options-content -->
+
+  <footer class="footer">
+    Otipaymsowin Reintegration Centre — Implementation Plan · Native Counselling Services of Alberta · June 23, 2026<br>
+    Options A–H · Select the tab that fits your licensing and workflow · Print active tab to PDF for submission
+  </footer>
+
+</div>
+
+</body>
+</html>

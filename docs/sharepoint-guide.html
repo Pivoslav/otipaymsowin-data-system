@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SharePoint Integration Guide — Otipaymsowin</title>
+  <style>
+    :root {
+      --brand: #4a3728;
+      --accent: #8b6914;
+      --accent-light: #c4a35a;
+      --bg: #faf8f4;
+      --border: #d4cbb8;
+      --muted: #555;
+      --need: #fff8e8;
+      --provide: #eef6ee;
+      --phase-now: #e8f0fa;
+      --phase-mid: #f0ead8;
+      --phase-future: #f5f0e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+      color: #2c2419;
+      line-height: 1.55;
+      background: #fff;
+    }
+    h1 { color: var(--brand); border-bottom: 3px solid var(--accent-light); padding-bottom: .45rem; margin-top: 0; }
+    h2 { color: var(--accent); margin-top: 2.25rem; font-size: 1.25rem; }
+    h3 { margin-top: 0; font-size: 1rem; color: var(--brand); }
+    a { color: var(--accent); }
+
+    /* Flow diagram */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: .5rem;
+      margin: 1.5rem 0;
+      justify-content: center;
+    }
+    .flow-box {
+      flex: 1 1 140px;
+      min-width: 130px;
+      max-width: 200px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem .85rem;
+      text-align: center;
+      position: relative;
+    }
+    .flow-box strong { display: block; color: var(--brand); font-size: .92rem; margin-bottom: .35rem; }
+    .flow-box span { font-size: .82rem; color: var(--muted); }
+    .flow-box.highlight { border-color: var(--accent-light); background: var(--need); }
+    .flow-box.sp { border-color: #5a7a9a; background: var(--phase-now); }
+    .flow-arrow {
+      flex: 0 0 auto;
+      align-self: center;
+      color: var(--accent);
+      font-size: 1.5rem;
+      font-weight: bold;
+      padding: 0 .15rem;
+    }
+    @media (max-width: 640px) {
+      .flow-arrow { flex-basis: 100%; text-align: center; transform: rotate(90deg); }
+      .flow-box { max-width: none; }
+    }
+
+    /* Two-column cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      border-radius: 10px;
+      padding: 1.1rem 1.15rem;
+      border: 1px solid var(--border);
+    }
+    .card.need { background: var(--need); border-color: var(--accent-light); }
+    .card.provide { background: var(--provide); border-color: #8aab8a; }
+    .card ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+    .card li { margin: .4rem 0; font-size: .92rem; }
+
+    /* Checklist for IT */
+    .checklist { list-style: none; padding: 0; margin: 1rem 0; }
+    .checklist li {
+      display: flex;
+      gap: .75rem;
+      align-items: flex-start;
+      padding: .85rem 1rem;
+      margin: .5rem 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .92rem;
+    }
+    .checklist .box {
+      flex: 0 0 1.1rem;
+      width: 1.1rem;
+      height: 1.1rem;
+      border: 2px solid var(--accent);
+      border-radius: 3px;
+      margin-top: .15rem;
+    }
+    .checklist .label { flex: 1; }
+    .checklist .fill {
+      display: block;
+      margin-top: .4rem;
+      padding: .45rem .6rem;
+      background: #fff;
+      border: 1px dashed var(--accent-light);
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+      font-size: .82rem;
+      color: #666;
+    }
+
+    /* Phase timeline */
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 720px) { .phases { grid-template-columns: 1fr; } }
+    .phase {
+      border-radius: 10px;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      font-size: .88rem;
+    }
+    .phase.now { background: var(--phase-now); }
+    .phase.mid { background: var(--phase-mid); }
+    .phase.future { background: var(--phase-future); }
+    .phase .tag {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      padding: .2rem .45rem;
+      border-radius: 4px;
+      margin-bottom: .5rem;
+      background: rgba(0,0,0,.08);
+    }
+    .phase h3 { font-size: .95rem; margin-bottom: .35rem; }
+
+    /* File mapping */
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; margin: .75rem 0; }
+    th, td { border: 1px solid var(--border); padding: .5rem .6rem; text-align: left; vertical-align: top; }
+    th { background: var(--accent); color: #fff; }
+    tr:nth-child(even) td { background: var(--bg); }
+    code { background: #f0ead8; padding: .1rem .35rem; border-radius: 3px; font-size: .88em; }
+
+    /* SharePoint site tree */
+    .site-tree {
+      background: #f5f0e6;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-family: ui-monospace, monospace;
+      font-size: .82rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .site-tree .ph { color: #888; }
+    .site-tree .hl { color: var(--accent); font-weight: bold; }
+
+    .note {
+      background: var(--bg);
+      border-left: 4px solid var(--accent-light);
+      padding: .85rem 1rem;
+      margin: 1rem 0;
+      font-size: .92rem;
+    }
+  </style>
+</head>
+<body>
+
+<h1>SharePoint Integration Guide</h1>
+
+<h2>How it works (visual overview)</h2>
+
+<div class="flow">
+  <div class="flow-box">
+    <strong>Staff PC</strong>
+    <span>Run Otipaymsowin app<br>Forms, status, PDFs</span>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box highlight">
+    <strong>Local data folder</strong>
+    <span>Participants/<br>SharePoint-Sync/</span>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box">
+    <strong>Sync step</strong>
+    <span>Manual upload,<br>OneDrive sync,<br>or Graph API</span>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box sp">
+    <strong>SharePoint site</strong>
+    <span>Document libraries<br>&amp; referral lists</span>
+  </div>
+</div>
+
+<p class="note"><strong>Key idea:</strong> In production, SharePoint will be the shared live database — every entry point sees the same referrals, documents, and audit history. In this demo phase only, the app saves locally first and exports CSV/JSON sync files to SharePoint until live Graph integration (Phase 2) is wired up.</p>
+
+<h2>What we need from NCSA IT</h2>
+<p>Please provision the following and return the filled-in values to the project team. Check each item when complete.</p>
+
+<ul class="checklist">
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>1. SharePoint site URL</strong> — dedicated site or subsite for Otipaymsowin
+      <span class="fill">[SHAREPOINT-SITE-URL] &nbsp; e.g. https://[tenant].sharepoint.com/sites/Otipaymsowin</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>2. Participants document library</strong> — one folder per referral ID (mirrors local <code>Participants/ORC-YYYY-NNNN/</code>)
+      <span class="fill">[DOCUMENT-LIBRARY-PARTICIPANTS] &nbsp; e.g. /Shared Documents/Participants</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>3. Sync / audit document library</strong> — receives CSV and JSON files from every workstation
+      <span class="fill">[DOCUMENT-LIBRARY-SYNC] &nbsp; e.g. /Shared Documents/Otipaymsowin-Sync</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>4. Referrals SharePoint List</strong> — dashboard of current referral statuses (fed by CSV import or Power Automate)
+      <span class="fill">[LIST-REFERRALS-URL] &nbsp; columns: Referral ID, Name, Status, Updated At, Worker, Intake Date, Enrollment Date, Last Contact</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>5. Security groups &amp; permissions</strong> — who can read/write each library
+      <span class="fill">Admin Assistants → [SP-GROUP-ADMINS] &nbsp;|&nbsp; Support Workers → [SP-GROUP-WORKERS] &nbsp;|&nbsp; Supervisors → [SP-GROUP-SUPERVISORS]</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>6. (Phase 2 only) Azure AD app registration</strong> — if the app will write directly via Microsoft Graph
+      <span class="fill">Tenant ID: [AZURE-AD-TENANT-ID] &nbsp;|&nbsp; Client ID: [AZURE-AD-APP-CLIENT-ID] &nbsp;|&nbsp; Redirect URI: [REDIRECT-URI]</span>
+    </span>
+  </li>
+</ul>
+
+<h2>What the app already provides</h2>
+
+<div class="grid-2">
+  <div class="card provide">
+    <h3>On every staff PC (automatic)</h3>
+    <ul>
+      <li>Four Word form editors with timestamped PDF export</li>
+      <li>Status change audit log (in-app + CSV export)</li>
+      <li>Form change audit log (in-app + CSV export)</li>
+      <li>Participant document folders (Word + PDF versions)</li>
+    </ul>
+  </div>
+  <div class="card need">
+    <h3>SharePoint-Sync folder (ready to upload)</h3>
+    <ul>
+      <li><code>referral-status-log.csv</code> — full history</li>
+      <li><code>referral-status-current.csv</code> — snapshot for lists</li>
+      <li><code>referral-status-current.json</code> — for Power Automate</li>
+      <li><code>form-changes-log.csv</code> — every form save/upload</li>
+    </ul>
+  </div>
+</div>
+
+<p>Local path (Windows): <code>%LOCALAPPDATA%\Otipaymsowin\demo_data\SharePoint-Sync\</code><br>
+Local path (Mac): <code>~/Library/Application Support/Otipaymsowin/demo_data/SharePoint-Sync/</code></p>
+
+<h2>File → SharePoint mapping</h2>
+<table>
+  <tr>
+    <th>App generates</th>
+    <th>Contains</th>
+    <th>SharePoint destination</th>
+  </tr>
+  <tr>
+    <td><code>referral-status-log.csv</code></td>
+    <td>Every status change with who, when, notes</td>
+    <td>[DOCUMENT-LIBRARY-SYNC]/referral-status-log.csv</td>
+  </tr>
+  <tr>
+    <td><code>referral-status-current.csv</code></td>
+    <td>One row per referral — current status</td>
+    <td>Import into [LIST-REFERRALS-URL] (manual or Power Automate)</td>
+  </tr>
+  <tr>
+    <td><code>referral-status-current.json</code></td>
+    <td>Same snapshot in JSON</td>
+    <td>[DOCUMENT-LIBRARY-SYNC]/ — trigger for Power Automate flows</td>
+  </tr>
+  <tr>
+    <td><code>form-changes-log.csv</code></td>
+    <td>Form saves with paths to Word + PDF files</td>
+    <td>[DOCUMENT-LIBRARY-SYNC]/form-changes-log.csv</td>
+  </tr>
+  <tr>
+    <td><code>Participants/{ID}/*.pdf</code></td>
+    <td>Timestamped PDFs (never overwritten)</td>
+    <td>[DOCUMENT-LIBRARY-PARTICIPANTS]/{ID}/</td>
+  </tr>
+</table>
+
+<h2>Recommended SharePoint site structure</h2>
+<div class="site-tree"><span class="hl">[SHAREPOINT-SITE-URL]</span>/
+├── <span class="hl">[DOCUMENT-LIBRARY-PARTICIPANTS]</span>/
+│   ├── ORC-2026-0001/
+│   │   ├── signed-referral-20260623-143052-001.pdf
+│   │   └── referral-application.docx
+│   └── ORC-2026-0003/
+│       └── ...
+├── <span class="hl">[DOCUMENT-LIBRARY-SYNC]</span>/
+│   ├── referral-status-log.csv
+│   ├── referral-status-current.csv
+│   ├── referral-status-current.json
+│   └── form-changes-log.csv
+└── <span class="hl">[LIST-REFERRALS-URL]</span> <span class="ph">← SharePoint List (not a folder)</span>
+    └── fed by referral-status-current.csv</div>
+
+<h2>Integration phases</h2>
+<div class="phases">
+  <div class="phase now">
+    <span class="tag">Now — Demo</span>
+    <h3>Manual sync</h3>
+    <p>Staff upload <code>SharePoint-Sync/</code> files to the audit library. Supervisors open CSVs or a SharePoint view.</p>
+    <p><strong>IT provides:</strong> Site, libraries, list, permissions (checklist above).</p>
+  </div>
+  <div class="phase mid">
+    <span class="tag">Phase 1b</span>
+    <h3>OneDrive folder sync</h3>
+    <p>Map local <code>SharePoint-Sync</code> to a synced OneDrive folder pointing at [DOCUMENT-LIBRARY-SYNC]. Files appear automatically.</p>
+    <p><strong>IT provides:</strong> Sync policy, folder permissions, conflict rules.</p>
+  </div>
+  <div class="phase future">
+    <span class="tag">Phase 2</span>
+    <h3>Direct Graph API</h3>
+    <p>App writes to SharePoint in real time. Power Automate updates lists on file change.</p>
+    <p><strong>IT provides:</strong> Azure AD app registration, Graph permissions, approved flows.</p>
+  </div>
+</div>
+
+<h2>Next steps — SharePoint</h2>
+<ol>
+  <li>NCSA IT completes the checklist above and sends back resolved URLs and group names.</li>
+  <li>Project team creates <code>sharepoint-config.json</code> with those values (future app update).</li>
+  <li>Pilot with one workstation: change a status, confirm CSV appears in [DOCUMENT-LIBRARY-SYNC].</li>
+  <li>Roll out OneDrive sync (Phase 1b) or Graph upload (Phase 2) when approved.</li>
+</ol>
+
+<h2>Next steps — automating email intake</h2>
+<p>Today the demo simulates referral email in the <strong>Referral Inbox</strong> tab — staff review the message and click Import, which reads the attached Word referral form and creates a queue entry. The goal is to automate that path so new applications arrive without manual copying.</p>
+
+<div class="flow">
+  <div class="flow-box">
+    <strong>Shared mailbox</strong>
+    <span>New referral email<br>+ Word attachment</span>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box highlight">
+    <strong>Power Automate</strong>
+    <span>Trigger on arrival<br>Save attachment<br>Create list row</span>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box sp">
+    <strong>SharePoint</strong>
+    <span>Referrals list<br>Participant folder</span>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box">
+    <strong>Staff app</strong>
+    <span>Inbox shows new item<br>Admin verifies &amp; assigns</span>
+  </div>
+</div>
+
+<p class="note"><strong>Human step stays:</strong> automation files the email and attachment; an Admin Assistant still verifies the referral form and assigns a worker before intake — same as the demo workflow.</p>
+
+<h3>What we need from NCSA IT (email automation)</h3>
+<ul class="checklist">
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>1. Shared referral mailbox</strong>
+      <span class="fill">[REFERRAL-MAILBOX] &nbsp; e.g. OtipaymsowinReintegration@ncsa.ca</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>2. Power Automate access</strong> — permission for a flow to read that mailbox and write to SharePoint
+      <span class="fill">Service account or flow owner: [POWER-AUTOMATE-SERVICE-ACCOUNT]</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>3. Referral ID sequence</strong> — agreed format <code>ORC-YYYY-NNNN</code> and where the next number is stored
+      <span class="fill">[REFERRAL-ID-SOURCE] &nbsp; e.g. SharePoint List counter column or Azure table</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>4. Inbox document library</strong> — where raw email attachments land before staff import
+      <span class="fill">[DOCUMENT-LIBRARY-INBOX] &nbsp; e.g. /Shared Documents/Referral-Inbox/</span>
+    </span>
+  </li>
+  <li>
+    <span class="box" aria-hidden="true"></span>
+    <span class="label">
+      <strong>5. Notification recipients</strong> — who gets alerted when a new referral arrives
+      <span class="fill">Admin Assistants → [NOTIFY-GROUP-ADMINS] &nbsp;|&nbsp; optional Teams channel: [TEAMS-CHANNEL-URL]</span>
+    </span>
+  </li>
+</ul>
+
+<h3>Recommended flow (Power Automate)</h3>
+<table>
+  <tr><th>Step</th><th>Action</th></tr>
+  <tr><td>Trigger</td><td>New email in [REFERRAL-MAILBOX] with attachment</td></tr>
+  <tr><td>Generate ID</td><td>Assign next <code>ORC-YYYY-NNNN</code> from [REFERRAL-ID-SOURCE]</td></tr>
+  <tr><td>Create folder</td><td><code>[DOCUMENT-LIBRARY-PARTICIPANTS]/{ReferralID}/</code></td></tr>
+  <tr><td>Save attachment</td><td>Word referral form into participant folder and [DOCUMENT-LIBRARY-INBOX]</td></tr>
+  <tr><td>Create list row</td><td>Add to [LIST-REFERRALS-URL] with Status = <strong>New</strong>, date received, sender, subject</td></tr>
+  <tr><td>Notify</td><td>Email [NOTIFY-GROUP-ADMINS]: "New referral — open app to process"</td></tr>
+  <tr><td>App picks up</td><td>Referral Inbox shows the item; staff click Import (or future: auto-import when attachment matches template)</td></tr>
+</table>
+
+<h3>Phased rollout</h3>
+<div class="phases">
+  <div class="phase now">
+    <span class="tag">Now — Demo</span>
+    <h3>Simulated inbox</h3>
+    <p>Sample email in local <code>Inbox/</code> folder. Staff import manually in the app.</p>
+  </div>
+  <div class="phase mid">
+    <span class="tag">Phase 1b</span>
+    <h3>Email filing only</h3>
+    <p>Power Automate saves attachments to SharePoint and creates a list row. Staff still open the app to import and verify.</p>
+  </div>
+  <div class="phase future">
+    <span class="tag">Phase 2</span>
+    <h3>Full auto-import</h3>
+    <p>Flow or Graph webhook pushes structured referral data into the app/SharePoint; admin gets a notification to assign worker only.</p>
+  </div>
+</div>
+
+<ol>
+  <li>Confirm [REFERRAL-MAILBOX] and grant Power Automate read access.</li>
+  <li>Build Flow 1 (new referral email) against [LIST-REFERRALS-URL] and [DOCUMENT-LIBRARY-PARTICIPANTS].</li>
+  <li>Pilot with one test email; confirm attachment appears in SharePoint and inbox tab in the app.</li>
+  <li>Extend to auto-parse Word attachment fields when SharePoint sync is stable (Phase 2).</li>
+</ol>
+
+</body>
+</html>
